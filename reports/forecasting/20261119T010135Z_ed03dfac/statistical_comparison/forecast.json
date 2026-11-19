@@ -1,0 +1,362 @@
+{
+  "origin_date": "2025-11-30",
+  "timezone": "Asia/Manila",
+  "horizon_days": 7,
+  "history_days": 91,
+  "forecast_version": "sha256:26f98e5658163b2ae1652dfaf94d4677f6eb2064e5f22781c18cf7d60e7830ab",
+  "input_fingerprint": "sha256:321847e46ef449fb8d8809cb7233fcf3dad6a23ebf3236e96ebdd33b76de7470",
+  "results": [
+    {
+      "disease_label": "AURI",
+      "model": "mean_7",
+      "validation_mae": 11.000000000000004,
+      "validation_rmse": 21.170027586831598,
+      "candidate_metrics": [
+        {
+          "model": "mean_7",
+          "mae": 11.000000000000004,
+          "rmse": 21.170027586831598,
+          "n": 21
+        },
+        {
+          "model": "zero",
+          "mae": 16.714285714285715,
+          "rmse": 25.04947485429965,
+          "n": 21
+        },
+        {
+          "model": "seasonal_naive_7",
+          "mae": 17.285714285714285,
+          "rmse": 27.0810072261161,
+          "n": 21
+        },
+        {
+          "model": "ets_add_damped_weekly",
+          "mae": 21.94940916366382,
+          "rmse": 32.08262101683699,
+          "n": 21
+        },
+        {
+          "model": "last_value",
+          "mae": 24.904761904761905,
+          "rmse": 36.06805736250238,
+          "n": 21
+        }
+      ],
+      "forecast": [
+        {
+          "date": "2025-12-01",
+          "predicted_post_count": 19.142857142857142
+        },
+        {
+          "date": "2025-12-02",
+          "predicted_post_count": 19.142857142857142
+        },
+        {
+          "date": "2025-12-03",
+          "predicted_post_count": 19.142857142857142
+        },
+        {
+          "date": "2025-12-04",
+          "predicted_post_count": 19.142857142857142
+        },
+        {
+          "date": "2025-12-05",
+          "predicted_post_count": 19.142857142857142
+        },
+        {
+          "date": "2025-12-06",
+          "predicted_post_count": 19.142857142857142
+        },
+        {
+          "date": "2025-12-07",
+          "predicted_post_count": 19.142857142857142
+        }
+      ],
+      "surge": {
+        "flag": false,
+        "rule": "weekly_mean_plus_2_sample_sd_v1",
+        "interpretation": "Sampled post-signal heuristic for analyst review",
+        "historical_week_totals": [
+          35.0,
+          47.0,
+          100.0,
+          25.0,
+          33.0,
+          30.0,
+          187.0,
+          134.0
+        ],
+        "historical_week_mean": 73.875,
+        "historical_week_std": 60.134224864048925,
+        "threshold": 194.14344972809783,
+        "predicted_week_total": 134.0
+      },
+      "diagnostics": []
+    },
+    {
+      "disease_label": "PN",
+      "model": "mean_7",
+      "validation_mae": 10.857142857142856,
+      "validation_rmse": 20.90600929134482,
+      "candidate_metrics": [
+        {
+          "model": "mean_7",
+          "mae": 10.857142857142856,
+          "rmse": 20.90600929134482,
+          "n": 21
+        },
+        {
+          "model": "zero",
+          "mae": 16.285714285714285,
+          "rmse": 24.595779738653967,
+          "n": 21
+        },
+        {
+          "model": "seasonal_naive_7",
+          "mae": 16.952380952380953,
+          "rmse": 26.58678511699267,
+          "n": 21
+        },
+        {
+          "model": "ets_add_damped_weekly",
+          "mae": 22.32528347750469,
+          "rmse": 32.40114741836678,
+          "n": 21
+        },
+        {
+          "model": "last_value",
+          "mae": 25.047619047619047,
+          "rmse": 36.081917381214126,
+          "n": 21
+        }
+      ],
+      "forecast": [
+        {
+          "date": "2025-12-01",
+          "predicted_post_count": 18.714285714285715
+        },
+        {
+          "date": "2025-12-02",
+          "predicted_post_count": 18.714285714285715
+        },
+        {
+          "date": "2025-12-03",
+          "predicted_post_count": 18.714285714285715
+        },
+        {
+          "date": "2025-12-04",
+          "predicted_post_count": 18.714285714285715
+        },
+        {
+          "date": "2025-12-05",
+          "predicted_post_count": 18.714285714285715
+        },
+        {
+          "date": "2025-12-06",
+          "predicted_post_count": 18.714285714285715
+        },
+        {
+          "date": "2025-12-07",
+          "predicted_post_count": 18.714285714285715
+        }
+      ],
+      "surge": {
+        "flag": false,
+        "rule": "weekly_mean_plus_2_sample_sd_v1",
+        "interpretation": "Sampled post-signal heuristic for analyst review",
+        "historical_week_totals": [
+          33.0,
+          47.0,
+          95.0,
+          25.0,
+          33.0,
+          28.0,
+          183.0,
+          131.0
+        ],
+        "historical_week_mean": 71.875,
+        "historical_week_std": 58.728035407777284,
+        "threshold": 189.33107081555457,
+        "predicted_week_total": 131.00000000000003
+      },
+      "diagnostics": []
+    },
+    {
+      "disease_label": "TB",
+      "model": "mean_7",
+      "validation_mae": 10.95238095238095,
+      "validation_rmse": 20.95216450104646,
+      "candidate_metrics": [
+        {
+          "model": "mean_7",
+          "mae": 10.95238095238095,
+          "rmse": 20.95216450104646,
+          "n": 21
+        },
+        {
+          "model": "zero",
+          "mae": 16.19047619047619,
+          "rmse": 24.53374740851389,
+          "n": 21
+        },
+        {
+          "model": "seasonal_naive_7",
+          "mae": 16.952380952380953,
+          "rmse": 26.65833203084294,
+          "n": 21
+        },
+        {
+          "model": "ets_add_damped_weekly",
+          "mae": 22.468665704453898,
+          "rmse": 32.571923070398526,
+          "n": 21
+        },
+        {
+          "model": "last_value",
+          "mae": 25.142857142857142,
+          "rmse": 36.22679881497884,
+          "n": 21
+        }
+      ],
+      "forecast": [
+        {
+          "date": "2025-12-01",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-02",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-03",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-04",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-05",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-06",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-07",
+          "predicted_post_count": 18.428571428571427
+        }
+      ],
+      "surge": {
+        "flag": false,
+        "rule": "weekly_mean_plus_2_sample_sd_v1",
+        "interpretation": "Sampled post-signal heuristic for analyst review",
+        "historical_week_totals": [
+          33.0,
+          47.0,
+          95.0,
+          25.0,
+          33.0,
+          28.0,
+          183.0,
+          129.0
+        ],
+        "historical_week_mean": 71.625,
+        "historical_week_std": 58.443959727001975,
+        "threshold": 188.51291945400396,
+        "predicted_week_total": 129.0
+      },
+      "diagnostics": []
+    },
+    {
+      "disease_label": "COVID",
+      "model": "mean_7",
+      "validation_mae": 10.965986394557822,
+      "validation_rmse": 20.93592427312604,
+      "candidate_metrics": [
+        {
+          "model": "mean_7",
+          "mae": 10.965986394557822,
+          "rmse": 20.93592427312604,
+          "n": 21
+        },
+        {
+          "model": "zero",
+          "mae": 16.142857142857142,
+          "rmse": 24.526953104114433,
+          "n": 21
+        },
+        {
+          "model": "seasonal_naive_7",
+          "mae": 17.047619047619047,
+          "rmse": 26.69938469060931,
+          "n": 21
+        },
+        {
+          "model": "ets_add_damped_weekly",
+          "mae": 22.563053092208687,
+          "rmse": 32.641204958469274,
+          "n": 21
+        },
+        {
+          "model": "last_value",
+          "mae": 25.19047619047619,
+          "rmse": 36.23008484145528,
+          "n": 21
+        }
+      ],
+      "forecast": [
+        {
+          "date": "2025-12-01",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-02",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-03",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-04",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-05",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-06",
+          "predicted_post_count": 18.428571428571427
+        },
+        {
+          "date": "2025-12-07",
+          "predicted_post_count": 18.428571428571427
+        }
+      ],
+      "surge": {
+        "flag": false,
+        "rule": "weekly_mean_plus_2_sample_sd_v1",
+        "interpretation": "Sampled post-signal heuristic for analyst review",
+        "historical_week_totals": [
+          33.0,
+          47.0,
+          96.0,
+          24.0,
+          33.0,
+          28.0,
+          182.0,
+          129.0
+        ],
+        "historical_week_mean": 71.5,
+        "historical_week_std": 58.34625707177551,
+        "threshold": 188.19251414355102,
+        "predicted_week_total": 129.0
+      },
+      "diagnostics": []
+    }
+  ]
+}

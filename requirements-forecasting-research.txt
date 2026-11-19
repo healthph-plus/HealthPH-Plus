@@ -1,0 +1,9 @@
+# Optional research extension; the standalone forecasting API does not need Prophet.
+# Verified on Python 3.14.6 / macOS arm64.
+-r outbreak-forecasting-service/requirements-inference.txt
+prophet==1.5.0
+cmdstanpy==1.3.2
+holidays==0.109
+stanio==0.5.1
+matplotlib==3.11.0
+tqdm==4.70.0

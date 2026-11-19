@@ -1,0 +1,23 @@
+{
+  "created_at_utc": "2026-11-11T07:51:19.088028+00:00",
+  "initial_train_days": 56,
+  "validation_folds": 3,
+  "test_folds": 2,
+  "horizon_days": 7,
+  "start_date": "2025-09-01",
+  "end_date": "2025-11-30",
+  "selection_cutoff": "2025-11-16",
+  "timezone": "Asia/Manila",
+  "forecast_version": "sha256:26f98e5658163b2ae1652dfaf94d4677f6eb2064e5f22781c18cf7d60e7830ab",
+  "input_fingerprint": "sha256:321847e46ef449fb8d8809cb7233fcf3dad6a23ebf3236e96ebdd33b76de7470",
+  "python": "3.14.6",
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "packages": {
+    "numpy": "2.5.1",
+    "pandas": "3.0.3",
+    "scipy": "1.18.0",
+    "statsmodels": "0.15.0"
+  },
+  "request_latency_seconds": 0.1587451660016086,
+  "interpretation": "Retrospective sampled post counts; no prospective outbreak validation"
+}

@@ -1,0 +1,2 @@
+Generated from the repository healthph_forecasting package. Do not edit this copy.
+Refresh from the repository root: python -m healthph_forecasting.vendor

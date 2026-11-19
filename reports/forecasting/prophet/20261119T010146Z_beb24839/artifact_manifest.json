@@ -1,0 +1,122 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 2908,
+    "sha256": "8bef1a3f234d65436573a164116c6b5fc5b0e4590bb4278716ff215afbf88700"
+  },
+  {
+    "path": "config.json",
+    "bytes": 4826,
+    "sha256": "5254bb534664613bbd06fa45294837b57b3077e71b73cc7f84abac1e178d3770"
+  },
+  {
+    "path": "daily_series.csv",
+    "bytes": 7906,
+    "sha256": "a6b78827732796e92f4e6d1f02cc78fcdb0cd13e9c92b1242d9450fac3a0398b"
+  },
+  {
+    "path": "daily_series.json",
+    "bytes": 41710,
+    "sha256": "e041eb7200994d989bc4b636a3851b8a0ff022a8396fc375512368902bc6df84"
+  },
+  {
+    "path": "diagnostics.csv",
+    "bytes": 39,
+    "sha256": "16381807a7dc7f1531853603bb3d6eba5688db0140dec83068a5990d0441ecc0"
+  },
+  {
+    "path": "diagnostics.json",
+    "bytes": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  {
+    "path": "fit_timings.csv",
+    "bytes": 1440,
+    "sha256": "5ff8f669c508fb52a33cd74e9bef97accf70e5a1836d7e09662e9bc1515782f4"
+  },
+  {
+    "path": "fit_timings.json",
+    "bytes": 4457,
+    "sha256": "d3360e57ec78da32dc7c2d9ac3eddf41eb8ba2898a682c209c766606053912d4"
+  },
+  {
+    "path": "folds.csv",
+    "bytes": 428,
+    "sha256": "1873202e179a06ccdd55c0e81d0c15a7698b1189c94cc00eeb694e52eaa015de"
+  },
+  {
+    "path": "folds.json",
+    "bytes": 1218,
+    "sha256": "0be6bcabf6069ebfa2de61f9f0ca7fb7fc4c5977c8ee8ef88850a020ebcde210"
+  },
+  {
+    "path": "forecast.csv",
+    "bytes": 2494,
+    "sha256": "d8883b03d14e352ef04baa72e735eeae613e507c7c710ca208d87b1e4d512a30"
+  },
+  {
+    "path": "forecast.json",
+    "bytes": 8522,
+    "sha256": "24b2837748099d52c9f8c4aadaec3ff56b6c1cce531c5cb1479ca3aaed1f6e22"
+  },
+  {
+    "path": "held_out_forecasts.png",
+    "bytes": 982747,
+    "sha256": "87217265861f5ac5e07c33a6c76fcf1943b7c1e05c5e9dc9886211c59560fc52"
+  },
+  {
+    "path": "held_out_forecasts.svg",
+    "bytes": 106713,
+    "sha256": "6b048c30ed7cb9418b3ac62abb109462ca379b58f599587421fcf3735b8b0a7d"
+  },
+  {
+    "path": "metrics.csv",
+    "bytes": 4088,
+    "sha256": "e52e4146020537c4c162ef9bd3b6ea0ea6e73007f040e43363cf42371b13e436"
+  },
+  {
+    "path": "metrics.json",
+    "bytes": 12457,
+    "sha256": "a36dff482c68e00ec5cfd3d3d600c7fa9b7e5450e432943ac6a34d16c026bdfc"
+  },
+  {
+    "path": "model_comparison.png",
+    "bytes": 490406,
+    "sha256": "a8b9b688fb6e85114df99ff558878ed0ea77698754b3891a198f333b4421fd86"
+  },
+  {
+    "path": "model_comparison.svg",
+    "bytes": 101092,
+    "sha256": "f86f7034a507c389b4577c5aa5d9bf3d5b8c461d58f085ddcb1542d69cdeefdb"
+  },
+  {
+    "path": "predictions.csv",
+    "bytes": 30101,
+    "sha256": "89cf961ff15829cc2644b1f7f20a4d04270ca3ec7b9856634d8002f491cc268f"
+  },
+  {
+    "path": "predictions.json",
+    "bytes": 106600,
+    "sha256": "1d2183228dfa8fd6944bddcfde4aa9740e5df9bc3d542113b805f5b25b067a57"
+  },
+  {
+    "path": "prophet_validation_predictions.csv",
+    "bytes": 8129,
+    "sha256": "d8a55c1bd3c8a0893cb82f4dfa1e0cc8b79f1cb5c62a65e8db46a1f5639e2908"
+  },
+  {
+    "path": "prophet_validation_predictions.json",
+    "bytes": 27172,
+    "sha256": "ebabb22362c832900ee94f61e88f71197c06af6ee87644513b88e2706452bd26"
+  },
+  {
+    "path": "selected_models.csv",
+    "bytes": 341,
+    "sha256": "6a5c43e518c1e372fb6c5d5ffc355ff3bd382451c9867a50ef04d9f80a29c879"
+  },
+  {
+    "path": "selected_models.json",
+    "bytes": 847,
+    "sha256": "6e7461a5313cdf14688a51a216fd44029b65a305337e4b43f12d9814e03025ad"
+  }
+]

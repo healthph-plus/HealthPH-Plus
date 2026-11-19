@@ -291,6 +291,79 @@ Run the focused offline checks without loading classifier weights:
 .venv/bin/python -m pytest tests/test_forecast_data.py tests/test_forecasting.py tests/test_forecast_reporting.py -q
 ```
 
+### Standalone outbreak forecasting
+
+The reusable `healthph_forecasting` package and standalone
+[`outbreak-forecasting-service/`](outbreak-forecasting-service/README.md) accept
+77–366 daily aggregate observations per disease and forecast seven days ahead.
+The service compares the four baselines with damped weekly ETS, fits from each
+request's history, and returns a historical-threshold surge flag for analyst
+review. Its FastAPI endpoint defaults to port **8004**; a JavaScript client,
+dependencies, examples, and offline benchmark command are included. No NLP model
+weights or database connection are required.
+
+Edit the canonical `healthph_forecasting/` package and refresh the standalone
+runtime with `python -m healthph_forecasting.vendor`. The forecasting notebook's
+separate statistical comparison uses the same runtime. Forecasts remain sampled
+post signals; see the service README for aggregation requirements and limits.
+The [initial benchmark report](reports/outbreak_forecasting/20261111_initial/README.md)
+records held-out errors, ETS comparisons, and measured request latency.
+
+Run the focused checks from the repository root:
+
+```sh
+.venv/bin/python -m pytest tests/test_outbreak_handoff.py outbreak-forecasting-service/tests -q
+node --test outbreak-forecasting-service/tests/outbreak-client.test.mjs
+```
+
+### Prophet forecasting research comparison
+
+The optional Prophet section at the end of
+[`notebooks/07_time_series_forecasting.ipynb`](notebooks/07_time_series_forecasting.ipynb)
+runs independently from the earlier cells. It reads the saved September–November
+2025 daily aggregates directly; it does not load posts or disease-model weights.
+It compares Prophet with the four existing baselines and weekly ETS, using the
+same 56 initial training days, three validation weeks, and two test weeks.
+Validation selects each disease's model before testing; the unscored December
+1–7 demonstration refits that frozen winner on all 91 observed days.
+
+Install the optional research environment and run a comparison from the repository
+root, using a new output directory for every run:
+
+```sh
+.venv/bin/python -m pip install -r requirements-forecasting-research.txt
+.venv/bin/python -m healthph_plus.prophet_forecasting \
+  --input reports/forecasting/20261028T062743Z_7ad49ebb/daily_series.csv \
+  --output-dir reports/forecasting/prophet/my-run
+```
+
+Prophet uses fixed linear growth and additive weekly seasonality, with no yearly
+or daily seasonality, holidays, additional regressors, or uncertainty sampling.
+The seed is 42. Negative predictions are clipped to zero; fractional counts are
+retained. Prophet failures produce diagnostics and incomplete scores, never
+substitute baseline predictions under Prophet's name. Existing ETS fallbacks
+retain their `used_model` and `fallback_days` fields. CLI exit code **2** means the
+exported comparison is incomplete; missing dependencies stop the run with setup
+instructions.
+
+Each run exports CSV/JSON metrics, held-out predictions, Prophet validation
+predictions, fold dates, frozen selections, fit timings, an unscored forecast,
+input and source hashes, package versions, a report, and 300-DPI PNG/SVG charts.
+The standalone API still serves its existing baseline/ETS candidates. These
+results measure sampled post signals, not future clinical cases or prospective
+outbreak-detection performance.
+
+The [completed Prophet comparison](reports/forecasting/prophet/20261119_initial/README.md)
+records all four disease series. Prophet had lower held-out MAE than the other
+candidates, while validation selected `last_value` for all four diseases; test
+outcomes did not change those selections.
+
+Run research and forecasting regression checks with:
+
+```sh
+.venv/bin/python -m pytest --import-mode=importlib tests/test_prophet_forecasting.py tests/test_forecasting.py tests/test_forecast_data.py tests/test_forecast_reporting.py tests/test_outbreak_handoff.py outbreak-forecasting-service/tests -q
+```
+
 ## 📄 License
 
 This project is part of a DOST-funded research initiative. Licensing and usage terms will be defined upon release.

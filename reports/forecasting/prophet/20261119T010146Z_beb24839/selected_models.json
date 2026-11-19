@@ -1,0 +1,34 @@
+[
+  {
+    "disease_label": "AURI",
+    "model": "last_value",
+    "validation_mae": 2.238095238095238,
+    "validation_rmse": 2.8535691936340255,
+    "test_status": "complete",
+    "demonstration_status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "last_value",
+    "validation_mae": 2.0,
+    "validation_rmse": 2.581988897471611,
+    "test_status": "complete",
+    "demonstration_status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "last_value",
+    "validation_mae": 2.0,
+    "validation_rmse": 2.581988897471611,
+    "test_status": "complete",
+    "demonstration_status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "last_value",
+    "validation_mae": 2.2857142857142856,
+    "validation_rmse": 2.9113897843110044,
+    "test_status": "complete",
+    "demonstration_status": "complete"
+  }
+]

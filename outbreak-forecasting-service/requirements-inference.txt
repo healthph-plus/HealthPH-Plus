@@ -1,0 +1,9 @@
+# CPU runtime, Python 3.14.6 / macOS arm64. No NLP weights required.
+numpy==2.5.1
+pandas==3.0.3
+scipy==1.18.0
+statsmodels==0.15.0
+fastapi==0.141.1
+starlette==1.6.0
+pydantic==2.13.5
+uvicorn==0.52.4

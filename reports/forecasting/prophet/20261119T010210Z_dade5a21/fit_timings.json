@@ -1,0 +1,218 @@
+[
+  {
+    "disease_label": "AURI",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 1,
+    "train_days": 56,
+    "seconds": 0.0656994589999158,
+    "status": "complete"
+  },
+  {
+    "disease_label": "AURI",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 2,
+    "train_days": 63,
+    "seconds": 0.08468462500059104,
+    "status": "complete"
+  },
+  {
+    "disease_label": "AURI",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 3,
+    "train_days": 70,
+    "seconds": 0.10964845899979991,
+    "status": "complete"
+  },
+  {
+    "disease_label": "AURI",
+    "model": "prophet",
+    "split": "test",
+    "fold": 1,
+    "train_days": 77,
+    "seconds": 0.1100029170002017,
+    "status": "complete"
+  },
+  {
+    "disease_label": "AURI",
+    "model": "prophet",
+    "split": "test",
+    "fold": 2,
+    "train_days": 84,
+    "seconds": 0.12433883300036541,
+    "status": "complete"
+  },
+  {
+    "disease_label": "AURI",
+    "model": "last_value",
+    "split": "demonstration",
+    "fold": 1,
+    "train_days": 91,
+    "seconds": 1.4041999747860245e-05,
+    "status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 1,
+    "train_days": 56,
+    "seconds": 0.08112270899982832,
+    "status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 2,
+    "train_days": 63,
+    "seconds": 0.08465883300050336,
+    "status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 3,
+    "train_days": 70,
+    "seconds": 0.09391058399978647,
+    "status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "prophet",
+    "split": "test",
+    "fold": 1,
+    "train_days": 77,
+    "seconds": 0.109140916000797,
+    "status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "prophet",
+    "split": "test",
+    "fold": 2,
+    "train_days": 84,
+    "seconds": 0.11231104099988443,
+    "status": "complete"
+  },
+  {
+    "disease_label": "PN",
+    "model": "last_value",
+    "split": "demonstration",
+    "fold": 1,
+    "train_days": 91,
+    "seconds": 1.5749999874969944e-05,
+    "status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 1,
+    "train_days": 56,
+    "seconds": 0.0784934590001285,
+    "status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 2,
+    "train_days": 63,
+    "seconds": 0.08083720800004812,
+    "status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 3,
+    "train_days": 70,
+    "seconds": 0.1001762920004694,
+    "status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "prophet",
+    "split": "test",
+    "fold": 1,
+    "train_days": 77,
+    "seconds": 0.14664149999953224,
+    "status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "prophet",
+    "split": "test",
+    "fold": 2,
+    "train_days": 84,
+    "seconds": 0.11624349999965489,
+    "status": "complete"
+  },
+  {
+    "disease_label": "TB",
+    "model": "last_value",
+    "split": "demonstration",
+    "fold": 1,
+    "train_days": 91,
+    "seconds": 1.4375000318977982e-05,
+    "status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 1,
+    "train_days": 56,
+    "seconds": 0.07743304100040405,
+    "status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 2,
+    "train_days": 63,
+    "seconds": 0.09537387499949546,
+    "status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "prophet",
+    "split": "validation",
+    "fold": 3,
+    "train_days": 70,
+    "seconds": 0.10813162500016915,
+    "status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "prophet",
+    "split": "test",
+    "fold": 1,
+    "train_days": 77,
+    "seconds": 0.09231241699944803,
+    "status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "prophet",
+    "split": "test",
+    "fold": 2,
+    "train_days": 84,
+    "seconds": 0.11859316600020975,
+    "status": "complete"
+  },
+  {
+    "disease_label": "COVID",
+    "model": "last_value",
+    "split": "demonstration",
+    "fold": 1,
+    "train_days": 91,
+    "seconds": 1.554200025566388e-05,
+    "status": "complete"
+  }
+]
