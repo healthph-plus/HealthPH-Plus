@@ -296,11 +296,14 @@ Run the focused offline checks without loading classifier weights:
 The reusable `healthph_forecasting` package and standalone
 [`outbreak-forecasting-service/`](outbreak-forecasting-service/README.md) accept
 77–366 daily aggregate observations per disease and forecast seven days ahead.
-The service compares the four baselines with damped weekly ETS, fits from each
-request's history, and returns a historical-threshold surge flag for analyst
-review. Its FastAPI endpoint defaults to port **8004**; a JavaScript client,
-dependencies, examples, and offline benchmark command are included. No NLP model
-weights or database connection are required.
+The service compares four baselines, damped weekly ETS, and Prophet using three
+chronological validation weeks per disease. By default it refits the winner and
+returns seven predicted daily post counts and a weekly surge flag. Use
+`OutbreakForecaster().forecast(observations, model="prophet")` in Python or
+`client.forecast(observations, { model: "prophet" })` in JavaScript to request
+Prophet for every supplied disease. The HTTP endpoint accepts the same optional
+`model` field and defaults to port **8004**. Deploy the updated client and service
+together so the client recognizes Prophet in the candidate metrics.
 
 Edit the canonical `healthph_forecasting/` package and refresh the standalone
 runtime with `python -m healthph_forecasting.vendor`. The forecasting notebook's
@@ -327,8 +330,8 @@ same 56 initial training days, three validation weeks, and two test weeks.
 Validation selects each disease's model before testing; the unscored December
 1–7 demonstration refits that frozen winner on all 91 observed days.
 
-Install the optional research environment and run a comparison from the repository
-root, using a new output directory for every run:
+Install the shared forecasting dependencies and run the comparison from the
+repository root with a new output directory for each run.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-forecasting-research.txt
@@ -349,14 +352,17 @@ instructions.
 Each run exports CSV/JSON metrics, held-out predictions, Prophet validation
 predictions, fold dates, frozen selections, fit timings, an unscored forecast,
 input and source hashes, package versions, a report, and 300-DPI PNG/SVG charts.
-The standalone API still serves its existing baseline/ETS candidates. These
-results measure sampled post signals, not future clinical cases or prospective
-outbreak-detection performance.
+The comparison and standalone API share the same Prophet model. The research
+demonstration refits the validation winner selected before testing. The API
+selects from the latest 21 days supplied with each request. Errors are measured
+in sampled posts per day.
 
-The [completed Prophet comparison](reports/forecasting/prophet/20261119_initial/README.md)
-records all four disease series. Prophet had lower held-out MAE than the other
-candidates, while validation selected `last_value` for all four diseases; test
-outcomes did not change those selections.
+Validation through November 16 selected `last_value` for all four diseases.
+On the next two weeks, Prophet's RMSE ranged from 25.04 to 25.48 sampled posts
+per day across diseases, compared with 44.15 to 44.34 for `last_value`.
+With all 91 days through November 30 available, the service selected Prophet
+for all four unscored forecasts for December 1–7.
+[Completed Prophet comparison](reports/forecasting/prophet/20261119_initial/README.md)
 
 Run research and forecasting regression checks with:
 

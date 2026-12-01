@@ -7,6 +7,7 @@ import logging
 from fastapi import FastAPI, HTTPException
 
 from .engine import OutbreakForecaster
+from .errors import RequestedModelFitError
 from .schemas import ForecastRequest, ForecastResponse
 
 logger = logging.getLogger(__name__)
@@ -42,8 +43,10 @@ def create_app(forecaster_factory=OutbreakForecaster):
         forecaster = get_forecaster()
         try:
             return ForecastResponse.model_validate(
-                forecaster.forecast([row.model_dump() for row in body.observations])
+                forecaster.forecast([row.model_dump() for row in body.observations], model=body.model)
             )
+        except RequestedModelFitError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except Exception:
             logger.exception("Outbreak forecasting failed")
             raise HTTPException(status_code=500, detail="Outbreak forecasting failed") from None

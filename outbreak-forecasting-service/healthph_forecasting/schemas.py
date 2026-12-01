@@ -6,15 +6,16 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .baselines import BASELINES
 from .data import MAX_COUNT, prepare_observations
-from .engine import CANDIDATES, RULE
+from .engine import CANDIDATES
 
 Count = Annotated[int, Field(strict=True, ge=0, le=MAX_COUNT)]
 Nonnegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 Fingerprint = Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
 Day = Annotated[str, Field(strict=True, pattern=r"^\d{4}-\d{2}-\d{2}$")]
 Label = Literal["AURI", "PN", "TB", "COVID"]
-ModelName = Literal["zero", "last_value", "seasonal_naive_7", "mean_7", "ets_add_damped_weekly"]
+ModelName = Literal["zero", "last_value", "seasonal_naive_7", "mean_7", "ets_add_damped_weekly", "prophet"]
 
 
 class StrictModel(BaseModel):
@@ -30,6 +31,7 @@ class Observation(StrictModel):
 
 class ForecastRequest(StrictModel):
     observations: Annotated[list[Observation], Field(min_length=77, max_length=1464)]
+    model: Literal["auto", "prophet"] = "auto"
 
     @model_validator(mode="after")
     def complete_history(self):
@@ -50,7 +52,7 @@ class ForecastDay(StrictModel):
 
 
 class Diagnostic(StrictModel):
-    code: Literal["ETS_EXCLUDED", "ETS_REFIT_FALLBACK"]
+    code: Literal["ETS_EXCLUDED", "ETS_REFIT_FALLBACK", "PROPHET_EXCLUDED", "PROPHET_REFIT_FALLBACK"]
     stage: str
     reason: str
 
@@ -83,7 +85,7 @@ class DiseaseForecast(StrictModel):
     model: ModelName
     validation_mae: Nonnegative
     validation_rmse: Nonnegative
-    candidate_metrics: Annotated[list[CandidateMetric], Field(min_length=4, max_length=5)]
+    candidate_metrics: Annotated[list[CandidateMetric], Field(min_length=len(BASELINES), max_length=len(CANDIDATES))]
     forecast: Annotated[list[ForecastDay], Field(min_length=7, max_length=7)]
     surge: Surge
     diagnostics: list[Diagnostic]
@@ -91,7 +93,7 @@ class DiseaseForecast(StrictModel):
     @model_validator(mode="after")
     def consistent_selection(self):
         metrics = {row.model: row for row in self.candidate_metrics}
-        if len(metrics) != len(self.candidate_metrics) or not set(CANDIDATES[:4]) <= set(metrics):
+        if len(metrics) != len(self.candidate_metrics) or not set(BASELINES) <= set(metrics):
             raise ValueError("candidate metrics must contain each baseline exactly once")
         selected = metrics.get(self.model)
         if selected is None or selected.mae != self.validation_mae or selected.rmse != self.validation_rmse:

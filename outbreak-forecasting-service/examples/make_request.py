@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", type=Path, help="CSV with the four observation columns")
+    parser.add_argument("--model", choices=("auto", "prophet"), help="Model to request for every disease")
     parser.add_argument("--output", type=Path, default=Path("request.json"))
     args = parser.parse_args()
     if args.csv:
@@ -23,7 +24,10 @@ def main():
         rows = [{"date": (end - timedelta(days=76 - index)).isoformat(), "disease_label": label,
                  "post_count": index % 7 + 1, "eligible_post_count": 100}
                 for label in ("AURI", "PN", "TB", "COVID") for index in range(77)]
-    args.output.write_text(json.dumps({"observations": rows}, indent=2) + "\n", encoding="utf-8")
+    request = {"observations": rows}
+    if args.model:
+        request["model"] = args.model
+    args.output.write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
     print(args.output)
 
 

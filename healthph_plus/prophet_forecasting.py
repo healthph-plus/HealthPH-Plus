@@ -1,7 +1,6 @@
 """Compare Prophet with the existing 91-day baseline/ETS research benchmark.
 
-Only daily aggregates are read. No NLP models, HTTP services, or raw posts are
-needed. The standalone forecasting runtime and its candidate list are unchanged.
+The comparison reads daily aggregates and uses the forecasting service's Prophet model.
 """
 
 from __future__ import annotations
@@ -22,64 +21,18 @@ import pandas as pd
 
 from healthph_forecasting.baselines import BASELINES
 from healthph_forecasting.data import prepare_observations
-from healthph_forecasting.engine import CANDIDATES, FIT_LOCK, ModelFitError, forecast_model
+from healthph_forecasting.engine import CANDIDATES, ETS, FIT_LOCK, MODEL_PACKAGES, forecast_model
+from healthph_forecasting.errors import ModelFitError
 from healthph_forecasting.evaluation import benchmark as baseline_benchmark
+from healthph_forecasting.prophet_model import PROPHET, PROPHET_PARAMETERS, SEED, prophet_forecast
 
-PROPHET = "prophet"
-MODEL_ORDER = (*CANDIDATES, PROPHET)
-SEED = 42
-PROPHET_PARAMETERS = {
-    "growth": "linear", "seasonality_mode": "additive", "weekly_seasonality": 3,
-    "yearly_seasonality": False, "daily_seasonality": False,
-    "changepoint_prior_scale": 0.05, "seasonality_prior_scale": 10.0,
-    "n_changepoints": 25, "changepoint_range": 0.8, "scaling": "absmax",
-    "mcmc_samples": 0, "uncertainty_samples": 0,
-}
-SETUP = "Install research dependencies: python -m pip install -r requirements-forecasting-research.txt"
+MODEL_ORDER = CANDIDATES
 LIMITATIONS = (
     "Retrospective sampled disease-labeled post counts, not clinical cases or outbreak probabilities. "
     "Collection scope and source composition vary. For the default aggregate source, the classifier "
     "was trained after the observation period without a chronological cutoff; this is not prospective "
     "outbreak validation. Highly overlapping disease labels in that corpus require classifier review."
 )
-
-
-def _load_prophet():
-    try:
-        from prophet import Prophet
-        # Check the installed Stan backend before starting the benchmark.
-        Prophet(**PROPHET_PARAMETERS)
-    except (ImportError, RuntimeError) as exc:
-        raise RuntimeError(f"Prophet or its Stan backend is unavailable. {SETUP}") from exc
-    return Prophet
-
-
-def prophet_forecast(dates, history):
-    """Fit on the supplied origin history and return seven clipped point forecasts."""
-    Prophet = _load_prophet()
-    values = np.asarray(history, dtype=float)
-    stamps = pd.DatetimeIndex(dates)
-    if (values.ndim != 1 or len(values) < 2 or len(stamps) != len(values)
-            or not np.isfinite(values).all() or (values < 0).any()
-            or stamps.hasnans or stamps.tz is not None
-            or not stamps.equals(stamps.normalize())
-            or not stamps.equals(pd.date_range(stamps[0], periods=len(stamps), freq="D"))):
-        raise ValueError("Prophet requires aligned, contiguous daily dates and finite nonnegative history")
-    future = pd.date_range(stamps[-1] + pd.Timedelta(days=1), periods=7, freq="D")
-    try:
-        model = Prophet(**PROPHET_PARAMETERS)
-        model.fit(pd.DataFrame({"ds": stamps, "y": values}), seed=SEED)
-        forecast = model.predict(pd.DataFrame({"ds": future}))
-        predicted = forecast["yhat"].to_numpy(dtype=float)
-        if not pd.DatetimeIndex(forecast["ds"]).equals(future):
-            raise ModelFitError("misaligned_prediction_dates")
-        if predicted.shape != (7,) or not np.isfinite(predicted).all():
-            raise ModelFitError("nonfinite_or_invalid_predictions")
-        return np.maximum(predicted, 0.0)
-    except ModelFitError:
-        raise
-    except (RuntimeError, ValueError, ArithmeticError, np.linalg.LinAlgError) as exc:
-        raise ModelFitError(f"{type(exc).__name__}: {exc}") from exc
 
 
 def _metric(rows, *, split, label, expected):
@@ -103,9 +56,8 @@ def benchmark(observations):
     prepared = prepare_observations(observations)
     if len(prepared.dates) != 91:
         raise ValueError("Prophet comparison requires exactly 91 days per disease")
-    _load_prophet()
     started = perf_counter()
-    original = baseline_benchmark(prepared.records)
+    original = baseline_benchmark(prepared.records, include_prophet=False)
     baseline_seconds = perf_counter() - started
     metrics = [{**row, "expected_n": row["n"], "status": "complete"}
                for row in original["metrics"]]
@@ -118,7 +70,7 @@ def benchmark(observations):
         status = "complete"
         try:
             return (prophet_forecast(dates, values) if model == PROPHET
-                    else forecast_model(values, model))
+                    else forecast_model(values, model, dates=dates))
         except ModelFitError as exc:
             status = "failed"
             diagnostics.append({"disease_label": label, "model": model,
@@ -169,7 +121,7 @@ def benchmark(observations):
             # Use the validation-frozen winner, unlike the API's full-history reselection.
             predicted = fit(label, prepared.dates, values, "demonstration", 1, selected)
             used = selected
-            if predicted is None and selected in CANDIDATES and selected not in BASELINES:
+            if predicted is None and selected == ETS:
                 used = min((row for row in candidates if row["model"] in BASELINES),
                            key=lambda row: (row["mae"], row["rmse"], MODEL_ORDER.index(row["model"])))["model"]
                 predicted = fit(label, prepared.dates, values, "demonstration", 1, used)
@@ -193,10 +145,10 @@ def benchmark(observations):
     chosen = {row["disease_label"]: row["model"] for row in selections}
     for row in [*metrics, *predictions, *validation_predictions]:
         row["is_selected"] = row["model"] == chosen[row["disease_label"]]
-    package_names = ("numpy", "pandas", "scipy", "statsmodels", "prophet", "cmdstanpy",
-                     "holidays", "stanio", "matplotlib", "tqdm")
+    package_names = (*MODEL_PACKAGES, "matplotlib", "tqdm")
     source_files = [Path(__file__).resolve(), *[Path(__file__).resolve().parents[1] / "healthph_forecasting" / name
-                                    for name in ("baselines.py", "data.py", "engine.py", "evaluation.py")]]
+                                    for name in ("baselines.py", "data.py", "engine.py", "errors.py",
+                                                 "prophet_model.py", "evaluation.py")]]
     config = {key: value for key, value in original["config"].items() if key != "request_latency_seconds"}
     config.update({"status": "complete" if all(row["status"] == "complete" for row in metrics)
                    and all(row["status"] == "complete" for row in forecast_rows) else "incomplete",

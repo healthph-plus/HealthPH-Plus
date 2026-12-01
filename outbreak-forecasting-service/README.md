@@ -25,16 +25,21 @@ serializes model fitting across requests. Each request selects and refits its ow
 models; no fitted model or observation history is retained. Installation needs
 package-index access; serving needs no network access to upstream data or models.
 The pinned environment is Python 3.14.6 on macOS arm64.
+Startup checks that Prophet's bundled CmdStan executable runs on the host.
 
 ## HTTP contract
 
 | Endpoint | Behavior |
 | --- | --- |
-| `POST /v1/outbreak/forecast` | Accepts `{"observations": [...]}` and returns seven predictions per supplied disease. |
+| `POST /v1/outbreak/forecast` | Accepts `observations` and an optional `model` and returns seven predictions per supplied disease. |
 | `GET /health/live` | Returns `{"status":"ok"}`. |
 | `GET /health/ready` | Returns `status: "ready"` and `forecast_version` after dependency initialization. |
 
-Each observation contains exactly these fields:
+Omit `model` or send `"model": "auto"` to select a model independently for
+each disease. Send `"model": "prophet"` to require Prophet for every supplied disease.
+Both modes report the same ranked validation metrics for each series.
+
+Each observation contains these four fields.
 
 ```json
 {"date":"2025-09-01","disease_label":"AURI","post_count":3,"eligible_post_count":100}
@@ -62,7 +67,8 @@ curl --fail-with-body http://127.0.0.1:8004/v1/outbreak/forecast \
   -H 'Content-Type: application/json' --data-binary @request.json
 ```
 
-Use `--csv /path/to/daily_series.csv` to convert a backend export instead.
+Add `--model prophet` to the request generator to request Prophet. Use
+`--csv /path/to/daily_series.csv` to convert a backend export.
 The response has `origin_date`, `timezone`, `horizon_days: 7`, `history_days`,
 `forecast_version`, `input_fingerprint`, and `results`. Each disease result has:
 
@@ -73,7 +79,7 @@ The response has `origin_date`, `timezone`, `horizon_days: 7`, `history_days`,
 | `candidate_metrics` | Valid candidates ranked by MAE, RMSE, then fixed model order; each has 21 validation targets. |
 | `forecast` | Seven `{date, predicted_post_count}` entries after the origin. |
 | `surge` | Flag, historical weekly totals, mean, sample standard deviation, threshold, predicted weekly total, and rule identifier. |
-| `diagnostics` | ETS exclusion/fallback codes with stage and reason. |
+| `diagnostics` | ETS and Prophet exclusion or fallback codes with stage and reason. |
 
 `forecast_version` fingerprints the bundled runtime source and numerical-library
 versions; it identifies the forecasting implementation, rather than a saved
@@ -85,11 +91,16 @@ into a successful zero forecast or an absent surge.
 
 ## Models and surge rule
 
-Candidates, in tie order: `zero`, `last_value`, `seasonal_naive_7`, `mean_7`,
-`ets_add_damped_weekly`. ETS uses statsmodels 0.15.0 with additive error, damped
+The tie order is `zero`, `last_value`, `seasonal_naive_7`, `mean_7`,
+`ets_add_damped_weekly`, then `prophet`. ETS uses statsmodels 0.15.0 with additive error, damped
 additive trend, additive seven-day seasonality, estimated initialization, and
 up to 1,000 optimizer iterations. See the
 [official ETS documentation](https://www.statsmodels.org/stable/generated/statsmodels.tsa.exponential_smoothing.ets.ETSModel.html).
+
+Prophet 1.5.0 fits a linear trend and additive weekly seasonality with Fourier
+order 3 and seed 42. Each fit uses the actual calendar dates through its origin.
+Daily and yearly seasonality, holidays, external regressors, and uncertainty
+sampling are disabled.
 
 The latest 21 days form three consecutive seven-day validation folds. The first
 origin has at least 56 training days; each later origin expands its training
@@ -98,10 +109,14 @@ pooled validation MAE, then RMSE, then candidate order; refit the selected model
 on all supplied observations. Negative predictions are clipped to zero before
 scoring and serving; fractional values are retained.
 
-ETS is excluded if any validation history is constant, fitting/convergence fails,
-or predictions are invalid/nonfinite. If a selected ETS model fails its final
-refit, use the best validated baseline. `ETS_EXCLUDED` and `ETS_REFIT_FALLBACK`
-diagnostics expose these decisions. Unexpected programming errors remain failures.
+In automatic mode, a failed validation fit excludes that candidate and produces
+`ETS_EXCLUDED` or `PROPHET_EXCLUDED`. Constant histories also exclude ETS.
+If the winning model fails its final fit, the service uses the best validated
+baseline and reports its metrics with `ETS_REFIT_FALLBACK` or `PROPHET_REFIT_FALLBACK`.
+An explicit Prophet request returns Prophet's forecasts and validation errors
+even when another candidate ranks first. A Prophet validation or refit failure
+returns HTTP **422** for the entire request. The error detail identifies the
+disease and stage.
 
 For each disease, split the latest 56 observed days into eight nonoverlapping
 seven-day blocks, ending at the forecast origin. Compute each block's post total.
@@ -143,7 +158,7 @@ import { createOutbreakClient } from './examples/outbreak-client.mjs';
 
 const client = createOutbreakClient();
 const result = await client.forecast(dailyObservations);
-console.log(result.origin_date, result.results[0].forecast, result.results[0].surge);
+const prophet = await client.forecast(dailyObservations, { model: 'prophet' });
 ```
 
 Set `HEALTHPH_OUTBREAK_URL`, or pass `serviceUrl`. The default timeout is 30 seconds,
@@ -151,6 +166,9 @@ covering headers and body; pass `timeoutMs` to override it. The client checks mo
 metadata, dates, disease labels, validation metrics, weekly arithmetic, and flag
 consistency. It does not retry requests. Errors expose `HTTP_ERROR`, `TIMEOUT`,
 `CONNECTION_ERROR`, or `INVALID_RESPONSE`, with status and details where available.
+An explicit Prophet request checks the returned model for every disease. Deploy
+the updated client with the service. Earlier clients reject responses containing
+Prophet metrics, including automatic forecasts won by a baseline.
 
 ```sh
 node examples/outbreak-client.mjs request.json
@@ -164,10 +182,12 @@ from healthph_forecasting import OutbreakForecaster
 
 forecaster = OutbreakForecaster()
 result = forecaster.forecast(observations)
+prophet = forecaster.forecast(observations, model="prophet")
 ```
 
-Invalid Python inputs raise `ValueError`. The class retains no request data and
-can be reused. All package paths resolve independently of the working directory.
+Invalid Python inputs raise `ValueError`. An explicit Prophet fit failure raises
+`healthph_forecasting.RequestedModelFitError` with `disease_label` and `stage`.
+The forecaster can be reused across requests.
 
 ## Tests and offline benchmark
 
@@ -185,6 +205,12 @@ Pass `--node /path/to/node` when Node is not on `PATH`. The
 repository's `tests/test_outbreak_handoff.py` separately verifies vendored parity
 and forecasts from a copied folder outside the research checkout.
 
+The live Node test measures both modes on four synthetic weekly series over
+localhost. In one run on macOS arm64, the 77-day request took 3.14 seconds in
+automatic mode and 4.05 seconds with Prophet requested. At 366 days the
+corresponding times were 3.20 and 4.08 seconds. These single-request timings
+exclude service startup and queueing.
+
 Benchmark a 91-day daily aggregate CSV without a notebook or disease weights:
 
 ```sh
@@ -197,8 +223,11 @@ model identities, then scores two held-out weeks. Earlier test-week actuals may
 enter the next origin's training history. It exports CSV/JSON metrics, test
 predictions, selections, surge details, diagnostics, versioned configuration, a
 separate unscored full-history forecast, and measured Python request latency.
-ETS test-fit fallback is recorded with `used_model` and `fallback_days`; its
-candidate identity remains frozen. Latency excludes process startup and HTTP.
+The default benchmark evaluates all six candidates. To reproduce the original
+five-candidate comparison, pass `--exclude-prophet` or call
+`benchmark(observations, include_prophet=False)`. That choice also applies to
+the unscored forecast. ETS and Prophet test-fold fallbacks are recorded in
+`used_model` and `fallback_days`. Latency excludes process startup and HTTP.
 
 ## Maintaining the shared source
 

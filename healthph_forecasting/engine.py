@@ -12,24 +12,25 @@ import numpy as np
 
 from .baselines import BASELINES, baseline_forecast
 from .data import HORIZON, TIMEZONE, prepare_observations
+from .errors import ModelFitError, RequestedModelFitError
+from .prophet_model import PROPHET, check_prophet_backend, prophet_forecast
 
 ETS = "ets_add_damped_weekly"
-CANDIDATES = (*BASELINES, ETS)
+CANDIDATES = (*BASELINES, ETS, PROPHET)
+FIT_DIAGNOSTICS = {ETS: "ETS", PROPHET: "PROPHET"}
 RULE = "weekly_mean_plus_2_sample_sd_v1"
-RUNTIME_FILES = ("__init__.py", "baselines.py", "data.py", "engine.py", "evaluation.py", "api.py", "schemas.py")
+RUNTIME_FILES = ("__init__.py", "baselines.py", "data.py", "engine.py", "errors.py",
+                 "prophet_model.py", "evaluation.py", "api.py", "schemas.py")
+MODEL_PACKAGES = ("numpy", "pandas", "scipy", "statsmodels", "prophet", "cmdstanpy", "holidays", "stanio")
 # statsmodels' warning filters are process-wide; serialize fitting across instances.
 FIT_LOCK = RLock()
-
-
-class ModelFitError(RuntimeError):
-    """An expected numerical fitting failure, eligible for baseline fallback."""
 
 
 def forecasting_version():
     digest = hashlib.sha256()
     for name in RUNTIME_FILES:
         digest.update(name.encode() + b"\0" + (Path(__file__).parent / name).read_bytes())
-    dependencies = {name: version(name) for name in ("numpy", "pandas", "scipy", "statsmodels", "pydantic")}
+    dependencies = {name: version(name) for name in (*MODEL_PACKAGES, "pydantic")}
     digest.update(json.dumps(dependencies, sort_keys=True).encode())
     return "sha256:" + digest.hexdigest()
 
@@ -57,26 +58,35 @@ def _ets_forecast(history):
         raise ModelFitError(type(exc).__name__) from exc
 
 
-def forecast_model(history, model):
-    predicted = _ets_forecast(history) if model == ETS else baseline_forecast(history, model)
+def forecast_model(history, model, *, dates=None):
+    if model == PROPHET:
+        predicted = prophet_forecast(dates, history)
+    elif model == ETS:
+        predicted = _ets_forecast(history)
+    else:
+        predicted = baseline_forecast(history, model)
     predicted = np.asarray(predicted, dtype=float)
     if predicted.shape != (HORIZON,) or not np.isfinite(predicted).all():
         raise ModelFitError("nonfinite_or_invalid_predictions")
     return np.maximum(predicted, 0.0)
 
 
-def select_model(values):
+def select_model(values, dates, *, candidates=CANDIDATES, require_prophet_for=None):
     """Only the latest 21 observed days are targets; each origin uses its past."""
     scores, diagnostics = [], []
-    for model in CANDIDATES:
+    for model in candidates:
         errors = []
         try:
             for origin in range(len(values) - 21, len(values), HORIZON):
-                errors.extend(forecast_model(values[:origin], model) - values[origin:origin + HORIZON])
+                predicted = forecast_model(values[:origin], model, dates=dates[:origin])
+                errors.extend(predicted - values[origin:origin + HORIZON])
         except ModelFitError as exc:
-            if model != ETS:
+            if model == PROPHET and require_prophet_for is not None:
+                raise RequestedModelFitError(require_prophet_for, "validation") from exc
+            if model not in FIT_DIAGNOSTICS:
                 raise
-            diagnostics.append({"code": "ETS_EXCLUDED", "stage": "validation", "reason": str(exc)})
+            diagnostics.append({"code": f"{FIT_DIAGNOSTICS[model]}_EXCLUDED",
+                                "stage": "validation", "reason": str(exc)})
             continue
         errors = np.asarray(errors)
         scores.append({"model": model, "mae": float(np.abs(errors).mean()),
@@ -85,16 +95,19 @@ def select_model(values):
     return scores, diagnostics
 
 
-def refit_selected(values, scores, *, stage="refit"):
-    selected = scores[0]
+def refit_model(values, dates, selected, scores, *, stage, require_prophet_for=None):
+    """Refit a scored candidate and return the score of the model actually used."""
+    model = selected["model"]
     try:
-        return selected, forecast_model(values, selected["model"]), []
+        return selected, forecast_model(values, model, dates=dates), []
     except ModelFitError as exc:
-        if selected["model"] != ETS:
+        if model == PROPHET and require_prophet_for is not None:
+            raise RequestedModelFitError(require_prophet_for, stage) from exc
+        if model not in FIT_DIAGNOSTICS:
             raise
         baseline = next(score for score in scores if score["model"] in BASELINES)
-        return baseline, forecast_model(values, baseline["model"]), [
-            {"code": "ETS_REFIT_FALLBACK", "stage": stage, "reason": str(exc)}
+        return baseline, forecast_model(values, baseline["model"], dates=dates), [
+            {"code": f"{FIT_DIAGNOSTICS[model]}_REFIT_FALLBACK", "stage": stage, "reason": str(exc)}
         ]
 
 
@@ -112,17 +125,31 @@ class OutbreakForecaster:
     """Fit and select anew on every call; retain no request history or fitted models."""
 
     def __init__(self):
-        # Missing dependencies fail startup, rather than silently disabling ETS.
         from statsmodels.tsa.exponential_smoothing.ets import ETSModel  # noqa: F401
+        check_prophet_backend()
         self.forecast_version = forecasting_version()
 
-    def forecast(self, observations):
+    def forecast(self, observations, *, model="auto"):
+        """Compare all candidates per disease. Use Prophet for every result when requested."""
+        if not isinstance(model, str) or model not in ("auto", PROPHET):
+            raise ValueError("model must be 'auto' or 'prophet'")
+        return self._forecast(observations, model=model, candidates=CANDIDATES)
+
+    def _forecast(self, observations, *, model, candidates):
         prepared = prepare_observations(observations)
         results = []
         with FIT_LOCK:
             for label, values in prepared.histories.items():
-                scores, diagnostics = select_model(values)
-                selected, predicted, fallback = refit_selected(values, scores)
+                require_prophet_for = label if model == PROPHET else None
+                scores, diagnostics = select_model(
+                    values, prepared.dates, candidates=candidates, require_prophet_for=require_prophet_for,
+                )
+                selected = (scores[0] if model == "auto"
+                            else next(score for score in scores if score["model"] == model))
+                selected, predicted, fallback = refit_model(
+                    values, prepared.dates, selected, scores, stage="refit",
+                    require_prophet_for=require_prophet_for,
+                )
                 results.append({
                     "disease_label": label, "model": selected["model"],
                     "validation_mae": selected["mae"], "validation_rmse": selected["rmse"],

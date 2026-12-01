@@ -1,7 +1,9 @@
 import { pathToFileURL } from 'node:url';
 
 const LABELS = ['AURI', 'PN', 'TB', 'COVID'];
-const MODELS = ['zero', 'last_value', 'seasonal_naive_7', 'mean_7', 'ets_add_damped_weekly'];
+const BASELINES = ['zero', 'last_value', 'seasonal_naive_7', 'mean_7'];
+const MODELS = [...BASELINES, 'ets_add_damped_weekly', 'prophet'];
+const DIAGNOSTICS = ['ETS_EXCLUDED', 'ETS_REFIT_FALLBACK', 'PROPHET_EXCLUDED', 'PROPHET_REFIT_FALLBACK'];
 const hash = (value) => typeof value === 'string' && /^sha256:[0-9a-f]{64}$/.test(value);
 const nonnegative = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const close = (a, b) => Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(a), Math.abs(b));
@@ -21,7 +23,8 @@ export class OutbreakClientError extends Error {
   }
 }
 
-export function isForecastResponse(data, observations) {
+export function isForecastResponse(data, observations, requestedModel = 'auto') {
+  if (requestedModel !== 'auto' && requestedModel !== 'prophet') return false;
   if (!data || !calendarDay(data.origin_date) || data.timezone !== 'Asia/Manila'
       || data.horizon_days !== 7 || !Number.isInteger(data.history_days)
       || data.history_days < 77 || data.history_days > 366
@@ -36,18 +39,19 @@ export function isForecastResponse(data, observations) {
         || dates.size !== data.history_days || [...dates].sort().at(-1) !== data.origin_date) return false;
   }
   return data.results.every((row) => {
-    if (!MODELS.includes(row.model) || !nonnegative(row.validation_mae) || !nonnegative(row.validation_rmse)
-        || !Array.isArray(row.candidate_metrics) || row.candidate_metrics.length < 4
-        || row.candidate_metrics.length > 5 || !Array.isArray(row.forecast) || row.forecast.length !== 7
+    if (!MODELS.includes(row.model) || (requestedModel !== 'auto' && row.model !== requestedModel)
+        || !nonnegative(row.validation_mae) || !nonnegative(row.validation_rmse)
+        || !Array.isArray(row.candidate_metrics) || row.candidate_metrics.length < BASELINES.length
+        || row.candidate_metrics.length > MODELS.length || !Array.isArray(row.forecast) || row.forecast.length !== 7
         || !Array.isArray(row.diagnostics)) return false;
     const metrics = row.candidate_metrics;
     if (new Set(metrics.map((item) => item?.model)).size !== metrics.length
-        || !MODELS.slice(0, 4).every((model) => metrics.some((item) => item?.model === model))
+        || !BASELINES.every((model) => metrics.some((item) => item?.model === model))
         || !metrics.every((item) => item && MODELS.includes(item.model) && item.n === 21
           && nonnegative(item.mae) && nonnegative(item.rmse))) return false;
     const selected = metrics.find((item) => item.model === row.model);
     if (!selected || selected.mae !== row.validation_mae || selected.rmse !== row.validation_rmse) return false;
-    if (!row.diagnostics.every((item) => item && ['ETS_EXCLUDED', 'ETS_REFIT_FALLBACK'].includes(item.code)
+    if (!row.diagnostics.every((item) => item && DIAGNOSTICS.includes(item.code)
         && typeof item.stage === 'string' && typeof item.reason === 'string')) return false;
     if (!row.forecast.every((item, index) => {
       const expected = new Date(`${data.origin_date}T00:00:00Z`);
@@ -79,13 +83,16 @@ export function createOutbreakClient({
     throw new TypeError('timeoutMs must be a positive 32-bit integer');
   }
   return {
-    async forecast(observations) {
+    async forecast(observations, { model } = {}) {
+      if (model !== undefined && model !== 'auto' && model !== 'prophet') {
+        throw new TypeError("model must be 'auto' or 'prophet'");
+      }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetch(new URL('/v1/outbreak/forecast', base), {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ observations }), signal: controller.signal,
+          body: JSON.stringify({ observations, model }), signal: controller.signal,
         });
         const body = await response.text();
         let data;
@@ -95,7 +102,7 @@ export function createOutbreakClient({
             code: 'HTTP_ERROR', status: response.status, details: data ?? body,
           });
         }
-        if (!isForecastResponse(data, observations)) {
+        if (!isForecastResponse(data, observations, model)) {
           throw new OutbreakClientError('Forecasting service returned an invalid response', {
             code: 'INVALID_RESPONSE', status: response.status,
           });
@@ -122,8 +129,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { readFile } = await import('node:fs/promises');
   try {
     if (!process.argv[2]) throw new Error('Usage: node examples/outbreak-client.mjs request.json');
-    const { observations } = JSON.parse(await readFile(process.argv[2], 'utf8'));
-    console.log(JSON.stringify(await createOutbreakClient().forecast(observations), null, 2));
+    const { observations, model } = JSON.parse(await readFile(process.argv[2], 'utf8'));
+    console.log(JSON.stringify(await createOutbreakClient().forecast(observations, { model }), null, 2));
   } catch (error) {
     console.error(`${error.code ?? error.name}: ${error.message}`);
     process.exitCode = 1;

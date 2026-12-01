@@ -13,6 +13,7 @@ import pandas as pd
 import pytest
 
 from healthph_forecasting import engine
+import healthph_forecasting.evaluation as service_evaluation
 from healthph_plus import prophet_forecasting as research
 
 
@@ -30,11 +31,11 @@ def trend_forecast(dates, history):
 
 @pytest.fixture
 def light_models(monkeypatch):
-    """Exercise orchestration without requiring Prophet or doing numerical fits."""
+    """Use deterministic predictions for the research orchestration checks."""
     def exclude_ets(history):
         raise engine.ModelFitError("excluded_in_fast_tests")
     monkeypatch.setattr(engine, "_ets_forecast", exclude_ets)
-    monkeypatch.setattr(research, "_load_prophet", lambda: None)
+    monkeypatch.setattr(engine, "check_prophet_backend", lambda: None)
     monkeypatch.setattr(research, "prophet_forecast", trend_forecast)
     monkeypatch.setattr(research, "version", lambda name: "test-version")
 
@@ -45,8 +46,10 @@ def metric(result, split, model="prophet"):
 
 def test_combined_selection_preserves_baseline_scores_and_freezes_demo(light_models):
     rows = observations()
-    original = research.baseline_benchmark(rows)
+    original = research.baseline_benchmark(rows, include_prophet=False)
     result = research.benchmark(rows)
+    assert len([r for r in result["metrics"] if r["model"] == "prophet"]) == 2
+    assert result["config"]["candidate_order"] == list(engine.CANDIDATES)
     for old in original["metrics"]:
         new = metric(result, old["split"], old["model"])
         assert {key: new[key] for key in old if key != "is_selected"} == {
@@ -161,36 +164,43 @@ def test_missing_prophet_stops_before_baseline_fits(monkeypatch):
             raise ModuleNotFoundError("injected missing Prophet")
         return original_import(name, *args, **kwargs)
     monkeypatch.setattr(builtins, "__import__", missing)
-    monkeypatch.setattr(research, "baseline_benchmark", lambda rows: pytest.fail("baseline should not run"))
-    with pytest.raises(RuntimeError, match="requirements-forecasting-research.txt"):
+    monkeypatch.setattr(service_evaluation, "select_model", lambda *a, **k: pytest.fail("baseline should not fit"))
+    with pytest.raises(RuntimeError, match="requirements-inference.txt"):
         research.benchmark(observations())
 
 
 def test_adapter_preserves_dates_clips_negatives_and_keeps_fractions(monkeypatch):
     dates = pd.date_range("2025-09-01", periods=56)
+    fit_dirs = []
     class FakeProphet:
         def __init__(self, **kwargs):
             assert kwargs["weekly_seasonality"] == 3
             assert kwargs["yearly_seasonality"] is False
             assert kwargs["uncertainty_samples"] == 0
-        def fit(self, frame, **kwargs):
+        def fit(self, frame, *, seed, output_dir):
             assert frame.columns.tolist() == ["ds", "y"]
             assert pd.DatetimeIndex(frame.ds).equals(dates)
             assert frame.y.tolist() == list(range(56))
-            assert kwargs == {"seed": 42}
+            assert seed == 42
+            fit_dirs.append(Path(output_dir))
+            assert fit_dirs[-1].is_dir()
         def predict(self, frame):
             assert pd.DatetimeIndex(frame.ds).equals(pd.date_range("2025-10-27", periods=7))
             return frame.assign(yhat=[-1.5, 0, 0.5, 1, 2, 3, 4])
-    monkeypatch.setattr(research, "_load_prophet", lambda: FakeProphet)
+    monkeypatch.setattr("prophet.Prophet", FakeProphet)
     assert research.prophet_forecast(dates, np.arange(56)).tolist() == [0, 0, 0.5, 1, 2, 3, 4]
+    assert not fit_dirs[0].exists()
 
 
 @pytest.mark.parametrize("problem", ["nonfinite", "wrong_dates", "wrong_length", "fit_failure"])
 def test_adapter_invalid_output_is_a_fit_failure(monkeypatch, problem):
+    fit_dirs = []
     class FakeProphet:
         def __init__(self, **kwargs):
             pass
-        def fit(self, frame, **kwargs):
+        def fit(self, frame, *, seed, output_dir):
+            fit_dirs.append(Path(output_dir))
+            (fit_dirs[-1] / "optimizer.csv").touch()
             if problem == "fit_failure":
                 raise RuntimeError("numerical fit failed")
         def predict(self, frame):
@@ -199,9 +209,13 @@ def test_adapter_invalid_output_is_a_fit_failure(monkeypatch, problem):
             if problem == "wrong_dates":
                 frame = frame.assign(ds=frame.ds + pd.Timedelta(days=1))
             return frame.assign(yhat=np.nan if problem == "nonfinite" else 0)
-    monkeypatch.setattr(research, "_load_prophet", lambda: FakeProphet)
-    with pytest.raises(engine.ModelFitError):
+    monkeypatch.setattr("prophet.Prophet", FakeProphet)
+    with pytest.raises(engine.ModelFitError) as error:
         research.prophet_forecast(pd.date_range("2025-09-01", periods=56), np.arange(56))
+    assert not fit_dirs[0].exists()
+    if problem == "fit_failure":
+        assert str(error.value) == "RuntimeError"
+        assert str(error.value.__cause__) == "numerical fit failed"
 
 
 def test_bad_history_rejected_before_fitting(light_models):
@@ -265,7 +279,6 @@ def test_csv_json_figures_manifest_and_source_provenance(light_models, monkeypat
 
 
 def test_real_prophet_on_zero_constant_and_weekly_histories():
-    pytest.importorskip("prophet")
     dates = pd.date_range("2025-09-01", periods=56)
     for values, expected in ((np.zeros(56), np.zeros(7)), (np.full(56, 3), np.full(7, 3)),
                              (np.tile(np.arange(7), 8), np.arange(7))):
