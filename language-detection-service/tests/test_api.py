@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from healthph_language import DEFAULT_REGIONAL_MODEL_DIR
 from healthph_language.api import create_app
 
 
@@ -175,3 +176,34 @@ def test_real_api(real_detector, options):
         single = client.post("/v1/language/predict", json={"text": texts[-1], **options})
         assert single.status_code == 200
         assert single.json() == response.json()["results"][-1]
+
+
+@pytest.mark.model
+def test_exported_regional_model_through_api(monkeypatch, real_detector):
+    if not DEFAULT_REGIONAL_MODEL_DIR.is_dir():
+        pytest.skip("Export a regional notebook bundle to test it through the API")
+    monkeypatch.setenv("HEALTHPH_LANGUAGE_REGIONAL_MODEL_DIR", str(DEFAULT_REGIONAL_MODEL_DIR))
+    texts = [
+        "Adda ti gurigor ken uyekko manipud idi kalman.",
+        "Gihilanat ko sukad kagahapon ug sakit kaayo akong tutunlan.",
+        "May hilanat ako halin sang kahapon kag masakit gid ang akon tutunlan.",
+        "ubo",
+        "I have had a cough since yesterday.",
+    ]
+    options = {"top_k": 2, "secondary_min_confidence": 0}
+    general = real_detector.predict_many(texts, **options)
+    with TestClient(create_app()) as client:
+        assert client.get("/health/ready").json() == {
+            "status": "ready", "model": "lid.176.bin", "regional_model": "regional_lid.bin",
+        }
+        batch = client.post("/v1/language/predict-batch", json={"texts": texts, **options})
+        assert batch.status_code == 200
+        results = batch.json()["results"]
+        assert [row["language"] for row in results] == ["ilo", "ceb", "hil", general[3]["fasttext_language"], "en"]
+        assert [row["prediction_source"] for row in results] == ["regional_fasttext"] * 3 + ["fasttext"] * 2
+        assert [row["regional_prediction"]["language"] for row in results[:3]] == ["ilo", "ceb", "hil"]
+        assert all("regional_prediction" not in row for row in results[3:])
+        assert [row["fasttext_predictions"] for row in results] == [row["fasttext_predictions"] for row in general]
+        single = client.post("/v1/language/predict", json={"text": texts[2], **options})
+        assert single.status_code == 200
+        assert single.json() == results[2]

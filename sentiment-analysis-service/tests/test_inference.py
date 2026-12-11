@@ -26,12 +26,13 @@ def bundle(tmp_path):
     }))
     (root / "threshold.json").write_text('{"worried_threshold": 0.5}')
     (root / "run_config.json").write_text(json.dumps({
-        "model_key": "mbert", "text_normalization": NORMALIZATION, "max_length": 256,
+        "model_key": "xlmr", "text_normalization": NORMALIZATION, "max_length": 256,
     }))
     (root / "best_model/config.json").write_text(json.dumps({
-        "model_type": "bert", "architectures": ["BertForSequenceClassification"],
+        "model_type": "xlm-roberta", "architectures": ["XLMRobertaForSequenceClassification"],
         "id2label": {"0": "calm", "1": "worried"}, "label2id": {"calm": 0, "worried": 1},
-        "max_position_embeddings": 512,
+        "problem_type": "single_label_classification", "max_position_embeddings": 514,
+        "pad_token_id": 1,
     }))
     return root
 
@@ -63,7 +64,7 @@ def test_invalid_threshold(bundle, value):
         validate_artifacts(bundle)
 
 
-@pytest.mark.parametrize("value", [True, 0, -1, 513, 256.0, "256", None])
+@pytest.mark.parametrize("value", [True, 0, 1, -1, 513, 256.0, "256", None])
 def test_invalid_max_length(bundle, value):
     path = bundle / "run_config.json"
     config = json.loads(path.read_text())
@@ -74,11 +75,14 @@ def test_invalid_max_length(bundle, value):
 
 
 @pytest.mark.parametrize("file,key,value", [
+    ("run_config.json", "model_key", "mbert"),
     ("run_config.json", "model_key", "tfidf_logreg"),
     ("run_config.json", "text_normalization", "lowercase"),
     ("label_mapping.json", "labels", {"0": "worried", "1": "calm"}),
     ("label_mapping.json", "positive_class", True),
-    ("best_model/config.json", "model_type", "electra"),
+    ("best_model/config.json", "model_type", "bert"),
+    ("best_model/config.json", "architectures", ["BertForSequenceClassification"]),
+    ("best_model/config.json", "pad_token_id", -1),
     ("best_model/config.json", "num_labels", 3),
     ("best_model/config.json", "id2label", {"0": "LABEL_0", "1": "LABEL_1"}),
     ("best_model/config.json", "label2id", {"worried": 0, "calm": 1}),
@@ -108,10 +112,16 @@ def test_fingerprint_is_portable_and_ignores_training_metadata(bundle, tmp_path)
     assert artifact_fingerprint(target) != before
 
 
-@pytest.mark.parametrize("name", [name for name in REQUIRED_FILES if name != "run_config.json"])
+@pytest.mark.parametrize("name", [
+    *(name for name in REQUIRED_FILES if name != "run_config.json"),
+    "best_model/sentencepiece.bpe.model",
+])
 def test_fingerprint_covers_inference_artifacts(bundle, name):
+    path = bundle / name
+    if not path.exists():
+        path.write_bytes(b"optional tokenizer asset")
     before = artifact_fingerprint(bundle)
-    with (bundle / name).open("ab") as stream:
+    with path.open("ab") as stream:
         stream.write(b" ")
     assert artifact_fingerprint(bundle) != before
 
@@ -145,6 +155,24 @@ def test_tokenizer_mismatch_rejected(bundle, monkeypatch):
     monkeypatch.setattr(inference.AutoModelForSequenceClassification, "from_pretrained",
                         lambda *args, **kwargs: (model, {}))
     with pytest.raises(ValueError, match="Tokenizer vocabulary"):
+        SentimentPredictor(bundle)
+
+
+def test_mismatched_padding_token_rejected(bundle, monkeypatch):
+    import healthph_sentiment.inference as inference
+
+    class Tokenizer(list):
+        bos_token_id, eos_token_id, pad_token_id = 0, 2, 3
+
+    tokenizer = Tokenizer(["<s>", "<unk>", "</s>", "<pad>"])
+    model = SimpleNamespace(
+        config=SimpleNamespace(bos_token_id=0, eos_token_id=2, pad_token_id=1),
+        get_input_embeddings=lambda: SimpleNamespace(num_embeddings=4),
+    )
+    monkeypatch.setattr(inference.AutoTokenizer, "from_pretrained", lambda *args, **kwargs: tokenizer)
+    monkeypatch.setattr(inference.AutoModelForSequenceClassification, "from_pretrained",
+                        lambda *args, **kwargs: (model, {}))
+    with pytest.raises(ValueError, match="Tokenizer pad_token_id"):
         SentimentPredictor(bundle)
 
 

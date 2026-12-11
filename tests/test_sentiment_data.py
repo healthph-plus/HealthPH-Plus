@@ -118,7 +118,11 @@ def test_explicit_legacy_loading_preserves_unicode_and_literal_na(tmp_path):
         load_sentiment_data(path)
 
 
-def test_notebook_offline_baseline_exports_and_reloads(tmp_path, monkeypatch):
+@pytest.mark.parametrize(('notebook_name', 'run_flag'), [
+    ('05_binary_sentiment_mbert.ipynb', 'RUN_MBERT'),
+    ('09_binary_sentiment_xlmr.ipynb', 'RUN_XLMR'),
+])
+def test_notebook_offline_baseline_exports_and_reloads(tmp_path, monkeypatch, notebook_name, run_flag):
     import matplotlib.pyplot as plt
     from healthph_plus import model_reporting
 
@@ -129,7 +133,7 @@ def test_notebook_offline_baseline_exports_and_reloads(tmp_path, monkeypatch):
         plt.close(fig)
 
     monkeypatch.setattr(model_reporting, 'save_figure', inexpensive_figure)
-    notebook_path = ROOT / 'notebooks/05_binary_sentiment_mbert.ipynb'
+    notebook_path = ROOT / 'notebooks' / notebook_name
     notebook = json.loads(notebook_path.read_text())
     namespace = {'__name__': '__smoke__'}
     for index, cell in enumerate(notebook['cells']):
@@ -139,7 +143,7 @@ def test_notebook_offline_baseline_exports_and_reloads(tmp_path, monkeypatch):
         ast.parse(source)
         if index == 3:
             source = source.replace("DEVICE_PREFERENCE = 'auto'", "DEVICE_PREFERENCE = 'cpu'")
-            source = source.replace('RUN_MBERT = True', 'RUN_MBERT = False')
+            source = source.replace(f'{run_flag} = True', f'{run_flag} = False')
             source = source.replace('LOCAL_FILES_ONLY = False', 'LOCAL_FILES_ONLY = True')
         exec(compile(source, str(notebook_path), 'exec'), namespace)
         if index == 3:

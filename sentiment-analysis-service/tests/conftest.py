@@ -2,7 +2,7 @@ import pytest
 
 
 def pytest_addoption(parser):
-    parser.addoption("--run-model", action="store_true", help="Run tests against the saved mBERT checkpoint")
+    parser.addoption("--run-model", action="store_true", help="Run tests against the saved XLM-RoBERTa checkpoint")
 
 
 def pytest_collection_modifyitems(config, items):

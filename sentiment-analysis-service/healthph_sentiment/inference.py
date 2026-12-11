@@ -1,4 +1,4 @@
-"""Offline CPU inference for the notebook's binary mBERT sentiment model."""
+"""Offline CPU inference for the notebook's binary XLM-RoBERTa sentiment model."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ REQUIRED_FILES = (
     "label_mapping.json",
     "threshold.json",
 )
-OPTIONAL_TOKENIZER_FILES = ("vocab.txt", "special_tokens_map.json", "added_tokens.json")
+OPTIONAL_TOKENIZER_FILES = ("sentencepiece.bpe.model", "special_tokens_map.json", "added_tokens.json")
 
 
 def validate_text(text: str) -> str:
@@ -61,21 +61,24 @@ def validate_artifacts(root: Path) -> dict:
             or mapping["positive_class"] != 1):
         raise ValueError("Label mapping must contain 0 = calm, 1 = worried, positive_class = 1")
     run = read_json("run_config.json")
-    if run.get("model_key") != "mbert" or run.get("text_normalization") != NORMALIZATION:
-        raise ValueError("Unsupported saved model type or normalization contract")
+    if run.get("model_key") != "xlmr" or run.get("text_normalization") != NORMALIZATION:
+        raise ValueError("Expected an XLM-RoBERTa sentiment bundle with the notebook's text normalization")
     config = read_json("best_model/config.json")
-    if (config.get("model_type") != "bert"
-            or config.get("architectures") != ["BertForSequenceClassification"]
+    if (config.get("model_type") != "xlm-roberta"
+            or config.get("architectures") != ["XLMRobertaForSequenceClassification"]
             or config.get("id2label") != expected_labels
             or config.get("label2id") != {value: key for key, value in LABELS.items()}
             or config.get("num_labels", 2) != 2
             or config.get("problem_type") not in (None, "single_label_classification")):
-        raise ValueError("Model configuration does not match the binary mBERT contract")
+        raise ValueError("Model configuration does not match the binary XLM-RoBERTa contract")
     max_length = run.get("max_length")
     max_positions = config.get("max_position_embeddings")
-    if (type(max_positions) is not int or max_positions < 1
-            or type(max_length) is not int or not 1 <= max_length <= max_positions):
-        raise ValueError("max_length must be a positive integer within model position capacity")
+    padding_idx = config.get("pad_token_id")
+    # XLM-R position IDs start at padding_idx + 1 for non-padding tokens.
+    if (type(max_length) is not int or max_length < 2 or type(max_positions) is not int
+            or type(padding_idx) is not int or padding_idx < 0
+            or max_length > max_positions - padding_idx - 1):
+        raise ValueError("max_length must allow special tokens and fit the model position capacity")
     threshold = read_json("threshold.json").get("worried_threshold")
     if (type(threshold) not in (int, float) or not math.isfinite(threshold)
             or not 0 <= threshold <= 1):
@@ -91,7 +94,7 @@ def artifact_fingerprint(root: Path) -> str:
         f"best_model/{name}" for name in OPTIONAL_TOKENIZER_FILES
         if (root / "best_model" / name).is_file()
     )
-    digest = hashlib.sha256(b"healthph-mbert-sentiment-inference-v1\0")
+    digest = hashlib.sha256(b"healthph-xlmr-sentiment-inference-v1\0")
     digest.update(json.dumps({**settings, "normalization": NORMALIZATION}, sort_keys=True).encode())
     for name in sorted(names):
         file_digest = hashlib.sha256()
@@ -145,6 +148,11 @@ class SentimentPredictor:
             raise ValueError(f"Checkpoint weights do not match model configuration: {loading_info}")
         if len(self.tokenizer) != self.model.get_input_embeddings().num_embeddings:
             raise ValueError("Tokenizer vocabulary size does not match model embeddings")
+        for key in ("bos_token_id", "eos_token_id", "pad_token_id"):
+            if getattr(self.tokenizer, key) != getattr(self.model.config, key):
+                raise ValueError(f"Tokenizer {key} does not match model configuration")
+        if not self.tokenizer.is_fast or self.max_length > self.tokenizer.model_max_length:
+            raise ValueError("Tokenizer must support fast encoding and the saved token limit")
         self.model.to("cpu").eval()
         self._lock = threading.Lock()
 

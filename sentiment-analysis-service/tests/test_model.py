@@ -12,11 +12,12 @@ import pytest
 @pytest.mark.model
 def test_notebook_parity_batch_order_unicode_and_truncation(real_predictor, monkeypatch):
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    assert real_predictor.model.config.model_type == "xlm-roberta"
     reference = Path(__file__).parent / "fixtures/notebook_reference.py"
     spec = importlib.util.spec_from_file_location("notebook_reference", reference)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    predict = module.load_sentiment_predictor(real_predictor.artifact_dir, device="cpu")
+    predict = module.load_sentiment_predictor(real_predictor.artifact_dir)
     texts = [
         "I am worried that my fever and cough are getting worse.",
         "Buti na lang okay na siya ngayon.",

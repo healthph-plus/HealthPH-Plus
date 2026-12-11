@@ -194,13 +194,21 @@ notebook uses this same module for cleaning and language detection.
 
 ### Sentiment analysis integration
 
-The mBERT inference module, HTTP API, JavaScript client, tests, and handoff
+The XLM-RoBERTa inference module, HTTP API, JavaScript client, and handoff
 instructions are in [`sentiment-analysis-service/`](sentiment-analysis-service/README.md).
 Share the entire folder, including its Git-ignored `model/` bundle, with backend
-developers. Training stays in `notebooks/05_binary_sentiment_mbert.ipynb`; its
-optional final export cell prepares future model updates. Backend developers
-replace the complete model bundle and restart the service without changing
-their API integration.
+developers.
+
+For training and evaluation, run
+[`notebooks/09_binary_sentiment_xlmr.ipynb`](notebooks/09_binary_sentiment_xlmr.ipynb)
+with the project `.venv` kernel. It compares XLM-RoBERTa-base with TF-IDF on the
+5,000-post synthetic corpus using frozen, family-disjoint 70/15/15 splits.
+`RUN_XLMR=False` runs only the baseline. Offline loading is enabled by default
+and reuses the pretrained project cache when available; set
+`LOCAL_FILES_ONLY=False` for an initial download on a new machine. Models,
+validation-tuned thresholds, and synthetic evaluation reports are saved under
+`artifacts/binary_sentiment/<run_id>/xlmr/` and `tfidf_logreg/`. Use the service's
+export command with the completed run's `xlmr/` directory to update the model.
 
 ### Model performance reports
 

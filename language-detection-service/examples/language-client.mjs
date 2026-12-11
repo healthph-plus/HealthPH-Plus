@@ -16,23 +16,30 @@ function isConfidencePercentage(value, confidence) {
     && Math.abs(value - confidence * 100) <= 0.005 + Number.EPSILON * 100);
 }
 
+function isScoredLanguage(value) {
+  return value && typeof value.language === "string" && value.language.length > 0
+    && Number.isFinite(value.confidence) && value.confidence >= 0 && value.confidence <= 1
+    && isConfidencePercentage(value.confidence_percentage, value.confidence);
+}
+
 function isPrediction(value, { topK = 1, secondaryMinConfidence = 0.30 } = {}) {
   if (!(value && typeof value.language === "string" && value.language.length > 0
     && typeof value.cleaned_text === "string" && value.cleaned_text.length > 0
     && typeof value.is_supported === "boolean"
-    && ["fasttext", "keyword_override"].includes(value.prediction_source)
+    && ["fasttext", "keyword_override", "regional_fasttext"].includes(value.prediction_source)
     && typeof value.fasttext_language === "string" && value.fasttext_language.length > 0
     && Number.isFinite(value.fasttext_confidence)
     && value.fasttext_confidence >= 0 && value.fasttext_confidence <= 1
     && isConfidencePercentage(value.fasttext_confidence_percentage, value.fasttext_confidence))) return false;
+  if (value.prediction_source === "regional_fasttext") {
+    const regional = value.regional_prediction;
+    if (!isScoredLanguage(regional) || regional.language !== value.language
+      || !["ilo", "ceb", "hil"].includes(regional.language)) return false;
+  }
   const candidates = value.fasttext_predictions;
   if (candidates === undefined) return topK !== 2;
   return Array.isArray(candidates) && candidates.length >= 1 && candidates.length <= 2
-    && candidates.every((candidate) => candidate
-      && typeof candidate.language === "string" && candidate.language.length > 0
-      && Number.isFinite(candidate.confidence)
-      && candidate.confidence >= 0 && candidate.confidence <= 1
-      && isConfidencePercentage(candidate.confidence_percentage, candidate.confidence))
+    && candidates.every(isScoredLanguage)
     && candidates[0].language === value.fasttext_language
     && candidates[0].confidence === value.fasttext_confidence
     && (candidates.length === 1

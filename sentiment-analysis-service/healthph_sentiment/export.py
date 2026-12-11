@@ -50,8 +50,8 @@ def export_model_bundle(source_dir: Path | str, target_dir: Path | str = DEFAULT
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Export a completed notebook mBERT bundle")
-    parser.add_argument("source_dir", help="Saved run's mbert directory, not its checkpoints")
+    parser = argparse.ArgumentParser(description="Export a completed notebook XLM-RoBERTa sentiment bundle")
+    parser.add_argument("source_dir", help="Completed notebook run's xlmr directory")
     parser.add_argument("--target-dir", default=str(DEFAULT_ARTIFACT_DIR))
     args = parser.parse_args()
     print(f"Exported sentiment bundle: {export_model_bundle(args.source_dir, args.target_dir)}")

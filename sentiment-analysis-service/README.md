@@ -1,19 +1,20 @@
 # HealthPH+ sentiment analysis
 
 Standalone CPU inference service for the JavaScript HealthPH+ backend. It serves
-the mBERT model trained in `notebooks/05_binary_sentiment_mbert.ipynb` and predicts
-**calm (0)** or **worried (1)**. These are the notebook's supplied categories.
+XLM-RoBERTa-base fine-tuned in `notebooks/09_binary_sentiment_xlmr.ipynb` and
+predicts **calm (0)** or **worried (1)**.
 
 ## Share with backend developers
 
 Share this entire folder, including the Git-ignored `model/` directory (about
-714 MB). It contains the Python module, HTTP API, JavaScript client, dependencies,
+1.13 GB). It contains the Python module, HTTP API, JavaScript client, dependencies,
 and tests. Exclude `.venv/`, `__pycache__/`, and `.pytest_cache/`.
 No notebook, training dataset, research repository, or credentials are needed.
 A code-only clone requires a separate copy of the model bundle.
 
-The initial bundle comes from run `20260928T014234Z_b10df0fd`. Serving it does not
-resume training or select between architectures: this API serves mBERT only.
+The default bundle comes from run `20261207T025801Z_6bf56e6a`, trained on
+`synthetic_sentiment_v1.csv`. It uses the threshold selected on the notebook's
+validation split. Evaluation for this run used synthetic posts.
 
 ## Setup and run
 
@@ -33,8 +34,8 @@ The pinned runtime is tested on Python 3.14.6, macOS arm64. Other platforms need
 their own dependency installation check.
 
 Assets are resolved relative to this folder, independently of the working
-directory. Set `HEALTHPH_SENTIMENT_ARTIFACT_DIR` to select another complete model
-directory. The service uses local files only and never downloads model assets.
+directory. Set `HEALTHPH_SENTIMENT_ARTIFACT_DIR` to select another complete
+XLM-RoBERTa sentiment bundle. The service loads its assets from local files.
 Missing files, invalid settings, incompatible weights, or a failed startup
 prediction prevent server startup.
 
@@ -74,7 +75,7 @@ has already cleaned a post, inference uses that supplied content.
 
 HTTP and Python calls accept nonblank strings of at most 10,000 characters and
 1–32 texts per batch. All inputs are validated before a batch runs. Tokenization
-truncates to the bundle's `max_length` (256 in the initial bundle).
+truncates to the bundle's `max_length` (256 in the default bundle).
 
 HTTP `422` means invalid input, including extra request fields; the entire batch
 is rejected. HTTP `503` means the model is unavailable. HTTP `500` means inference
@@ -122,26 +123,19 @@ Python calls raise `ValueError` for invalid input or incompatible artifacts.
 
 ## Update the model after training
 
-Continue training and evaluation in the existing notebook. Its final optional
-handoff cell defaults to `EXPORT_FOR_BACKEND = False`. After completing a run,
-set it to `True` and run that cell to export that run's mBERT model into this
-service's `model/` directory. Stop any service using the target directory first.
-The cell does not change model selection, train again, or export TF-IDF.
-
-The export helper copies only inference assets into a staging directory, loads
-the staged model, and runs a prediction before replacing the existing bundle.
-A validation or warmup failure leaves the previous bundle intact. A failed
-replacement restores the previous bundle.
-
-You can also export a completed saved run from this service folder:
+After running `notebooks/09_binary_sentiment_xlmr.ipynb`, export the run's
+`xlmr/` directory to this service's `model/` directory. Stop any service using
+the target directory first. Run the export command from this service folder.
 
 ```sh
 python -m healthph_sentiment.export \
-  ../artifacts/binary_sentiment/<run_id>/mbert
+  ../artifacts/binary_sentiment/20261207T025801Z_6bf56e6a/xlmr
 ```
 
-Use `--target-dir /path/to/new/model` to prepare a bundle elsewhere. The source
-must be the exported `mbert/` directory, rather than `checkpoints/` or a whole run.
+Use the corresponding run directory for later training runs.
+The export helper stages the inference assets and warms up the model before
+swapping the bundle. A failed replacement restores the previous bundle. Use
+`--target-dir /path/to/new/model` to prepare a bundle elsewhere.
 
 The bundle contains:
 
@@ -155,7 +149,7 @@ model/
     config.json
     tokenizer.json
     tokenizer_config.json
-    # vocab.txt, special_tokens_map.json, added_tokens.json when present
+    # sentencepiece.bpe.model, special_tokens_map.json, added_tokens.json when present
 ```
 
 Weights, tokenizer, label mapping, and threshold belong to the same export.
@@ -174,6 +168,7 @@ The version changes when weights, tokenizer, threshold, labels, or inference
 settings change. Moving an unchanged bundle or changing training-only metadata
 preserves its version. No runtime reload endpoint is provided.
 For rollback, stop the service, restore the previous complete bundle, and restart.
+To return to mBERT, restore the service code from the same version as that bundle.
 
 ## Tests
 

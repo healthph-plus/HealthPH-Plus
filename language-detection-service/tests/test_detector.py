@@ -11,6 +11,7 @@ import pytest
 
 from healthph_language import LanguageDetector, normalize_text
 from healthph_language import detector as module
+from healthph_language.regional import REGIONAL_MODEL_FILENAME, WORD_PATTERN, file_sha256
 from fixtures.notebook_reference import (
     language_keyword_matches, load_language_keywords, normalize_scraped_text,
 )
@@ -50,7 +51,80 @@ def fake_assets(tmp_path, monkeypatch):
     monkeypatch.setattr("fasttext.load_model", loader)
     monkeypatch.setattr(module, "ASSET_ROOT", tmp_path)
     monkeypatch.delenv("HEALTHPH_LANGUAGE_MODEL_PATH", raising=False)
+    monkeypatch.delenv("HEALTHPH_LANGUAGE_REGIONAL_MODEL_DIR", raising=False)
     return tmp_path, model, loader
+
+
+@pytest.fixture
+def fake_regional_bundle(fake_assets):
+    root, general, loader = fake_assets
+    bundle = root / "models" / "regional"
+    bundle.mkdir()
+    weights = bundle / REGIONAL_MODEL_FILENAME
+    weights.write_bytes(b"regional test model")
+    labels = ["ilo", "ceb", "hil", "other"]
+    (bundle / "manifest.json").write_text(json.dumps({
+        "model_file": weights.name,
+        "model_sha256": file_sha256(weights),
+        "labels": labels,
+        "target_languages": labels[:3],
+        "cleaner": {
+            "function": "healthph_language.cleaning.normalize_text",
+            "implementation_sha256": file_sha256(Path(module.__file__).with_name("cleaning.py")),
+            "word_pattern": WORD_PATTERN.pattern,
+        },
+        "inputs": {"general_fasttext": {"sha256": file_sha256(root / "models/lid.176.bin")}},
+        "decision": {
+            "enabled": True, "min_score": 0.5, "min_margin": 0.25, "min_words": 3,
+            "fallback_field": "fasttext_language",
+        },
+    }), encoding="utf-8")
+    regional = Mock()
+    regional.get_labels.return_value = [f"__label__{label}" for label in labels]
+    loader.side_effect = lambda path: regional if Path(path) == weights else general
+    return bundle, regional
+
+
+def test_regional_prediction_gate_and_raw_fallback(fake_regional_bundle, monkeypatch):
+    bundle, regional = fake_regional_bundle
+    ranked = {
+        "ngaa amo ini": ("hil", [0.5, 0.25]),
+        "ubo": ("hil", [0.97, 0.01]),
+        "masakit gid ini": ("hil", [0.49, 0.22]),
+        "uyek kag ubo": ("ilo", [0.60, 0.39]),
+        "three english words": ("other", [0.85, 0.07]),
+    }
+    regional.predict.side_effect = lambda texts, k: (
+        [[f"__label__{ranked[text][0]}", "__label__ceb"][:k] for text in texts],
+        [ranked[text][1][:k] for text in texts],
+    )
+    assert LanguageDetector().predict("ubo")["prediction_source"] == "keyword_override"
+    monkeypatch.setenv("HEALTHPH_LANGUAGE_REGIONAL_MODEL_DIR", str(bundle))
+    detector = LanguageDetector()
+    results = detector.predict_many(list(ranked), top_k=2, secondary_min_confidence=0)
+    assert [row["language"] for row in results] == ["hil", "fr", "fr", "fr", "fr"]
+    assert results[0]["prediction_source"] == "regional_fasttext"
+    assert results[0]["regional_prediction"] == {
+        "language": "hil", "confidence": 0.50, "confidence_percentage": 50.0,
+    }
+    assert all(row["prediction_source"] == "fasttext" and "regional_prediction" not in row
+               for row in results[1:])
+    assert all([candidate["language"] for candidate in row["fasttext_predictions"]] == ["fr", "tl"]
+               for row in results)
+    regional.predict.assert_called_once_with(list(ranked), k=2)
+    assert detector.predict("ngaa amo ini", top_k=2, secondary_min_confidence=0) == results[0]
+
+
+def test_regional_bundle_requires_matching_weights_and_fallback(fake_assets, fake_regional_bundle):
+    root, _, _ = fake_assets
+    bundle, _ = fake_regional_bundle
+    compact = root / "models/lid.176.ftz"
+    compact.write_bytes(b"different general model")
+    with pytest.raises(ValueError, match="calibrated general FastText model"):
+        LanguageDetector(model_path=compact, regional_model_dir=bundle)
+    (bundle / REGIONAL_MODEL_FILENAME).write_bytes(b"damaged regional model")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        LanguageDetector(regional_model_dir=bundle)
 
 
 def test_overrides_boundaries_and_original_text(fake_assets):

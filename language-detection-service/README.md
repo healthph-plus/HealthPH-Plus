@@ -1,8 +1,9 @@
 # HealthPH+ language detection
 
 Copy this entire folder to give developers a local HTTP API and reusable Python
-module. It reproduces the language detection in `notebooks/preproccessor.ipynb`.
-No research datasets or disease model are required.
+module. The default detector reproduces `notebooks/preproccessor.ipynb`. The
+regional model is available for Ilocano, Cebuano, and Hiligaynon. Inference uses
+the exported models and service assets.
 
 ## Setup and run
 
@@ -37,6 +38,41 @@ relative to the module. No assets are downloaded automatically. A missing explic
 model, corrupt selected model, or missing/empty keyword list fails startup with an
 asset error. A corrupt `.bin` does not silently fall back to `.ftz`.
 
+### Regional model
+
+The exported bundle lives in `models/regional/`. It contains `regional_lid.bin`,
+`manifest.json`, and `metrics.json`. Copy that directory and `models/lid.176.bin`
+with the service. The loader checks that the weights, general model, and text
+cleaner match the manifest used during training and validation.
+
+From inside `language-detection-service/`, enable the model for the HTTP API with
+
+```sh
+HEALTHPH_LANGUAGE_REGIONAL_MODEL_DIR=models/regional python -m healthph_language.api
+```
+
+To use the export from Python
+
+```python
+from healthph_language import DEFAULT_REGIONAL_MODEL_DIR, LanguageDetector
+
+detector = LanguageDetector(regional_model_dir=DEFAULT_REGIONAL_MODEL_DIR)
+print(detector.predict("May hilanat ako halin sang kahapon kag masakit gid ang akon tutunlan."))
+```
+
+The regional model accepts Ilocano, Cebuano, or Hiligaynon when the text meets
+the minimum word count, score, and margin recorded in its manifest. If it
+defers, the original general FastText result supplies the language. Keyword
+overrides apply to the default keyword-assisted mode.
+
+To export another completed `10_regional_language_detection.ipynb` run, pass
+its directory to the exporter. Use `--target-dir` to place a different bundle
+beside an existing one.
+
+```sh
+python -m healthph_language.export ../artifacts/language_detection/<run-id>
+```
+
 ## HTTP API
 
 ```sh
@@ -50,19 +86,20 @@ curl http://127.0.0.1:8001/v1/language/predict \
 | `POST /v1/language/predict` | `{"text":"..."}` → one prediction |
 | `POST /v1/language/predict-batch` | `{"texts":["...","..."]}` → `{"results":[...]}` in input order |
 | `GET /health/live` | `{"status":"ok"}` |
-| `GET /health/ready` | Ready status and the loaded model filename after a successful inference warmup |
+| `GET /health/ready` | Ready status, general model filename, and `regional_model` filename when enabled |
 
-Every prediction contains:
+Prediction fields
 
 | Field | Meaning |
 | --- | --- |
-| `language` | Final language code after keyword overrides |
+| `language` | Final language code |
 | `cleaned_text` | Text passed to FastText |
 | `is_supported` | Whether the final code is one of `en`, `tl`, `ceb`, `fil`, `ilo`, `hil` |
-| `prediction_source` | `fasttext` or `keyword_override` |
-| `fasttext_language` | Original top FastText language code |
+| `prediction_source` | `fasttext`, `keyword_override`, or `regional_fasttext` |
+| `fasttext_language` | Original top general FastText language code |
 | `fasttext_confidence` | Score for **fasttext_language**, even when overridden; clamped to [0, 1] for numerical rounding |
 | `fasttext_confidence_percentage` | The same model score multiplied by 100 and rounded to two decimal places, from 0 to 100 |
+| `regional_prediction` | Accepted regional candidate with `language`, `confidence`, and `confidence_percentage`, present when the source is `regional_fasttext` |
 
 ### Optional two-language predictions
 
@@ -70,7 +107,7 @@ Both prediction endpoints accept these optional fields:
 
 | Request field | Default | Meaning |
 | --- | --- | --- |
-| `top_k` | `1` | Integer `1` or `2`; use `2` to request up to two ranked model candidates |
+| `top_k` | `1` | Integer `1` or `2`. Use `2` to request up to two ranked general FastText candidates. |
 | `secondary_min_confidence` | `0.30` | Finite number from `0` to `1`, inclusive; minimum score for the second candidate |
 
 ```sh
@@ -97,11 +134,10 @@ Set the threshold to `0` to keep both candidates. Candidates can be any model
 language, including unsupported languages; they are not restricted to English
 and Tagalog. In batch requests, the options apply to every input text.
 
-The array reports model predictions independently of keyword overrides. Existing
-fields such as `language`, `is_supported`, and `prediction_source` keep their
-current meaning. `top_k: 1` omits the array and ignores a valid secondary threshold;
-the primary `fasttext_confidence_percentage` is always included. Invalid options
-return HTTP `422` before inference. Thresholds still use the unrounded 0–1 scores.
+The array reports candidates from the general model in both modes.
+`top_k: 1` omits the array and ignores a valid secondary threshold. The
+primary `fasttext_confidence_percentage` is always included. Invalid options
+return HTTP `422` before inference. Thresholds use the unrounded 0–1 scores.
 
 Each candidate's `confidence_percentage` is its `confidence` multiplied by 100,
 rounded to two decimal places. Percentages are JSON numbers: `60.0` means 60%.
@@ -118,9 +154,9 @@ renormalized across the returned candidates.
 
 Send original raw posts. The cleaner preserves the notebook's exact rules:
 double HTML decoding, removal of links, mentions, hashtags, and non-ASCII
-characters, whitespace normalization, and lowercasing. Curated complete words or
-phrases are matched against **original text**, case-insensitively with flexible
-whitespace. Hiligaynon wins if both keyword lists match. These inherited rules
+characters, whitespace normalization, and lowercasing. In keyword-assisted mode,
+curated complete words or phrases are matched against **original text**,
+case-insensitively with flexible whitespace. Hiligaynon wins if both keyword lists match. These inherited rules
 include broad words such as `ubo`; they are heuristics, and an override has no
 separate confidence score. There is no minimum score for the primary prediction.
 

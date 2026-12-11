@@ -7,7 +7,7 @@ import logging
 import math
 from collections.abc import Callable
 from contextlib import asynccontextmanager
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
@@ -17,7 +17,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from .detector import (
     DEFAULT_SECONDARY_MIN_CONFIDENCE, MAX_BATCH_SIZE, MAX_TEXT_CHARACTERS,
-    LanguageDetector, clean_valid_text,
+    LanguageDetector, PredictionSource, clean_valid_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -58,11 +58,12 @@ class Prediction(BaseModel):
     language: str
     cleaned_text: str
     is_supported: bool
-    prediction_source: Literal["fasttext", "keyword_override"]
+    prediction_source: PredictionSource
     fasttext_language: str
     fasttext_confidence: Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
     fasttext_confidence_percentage: Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
     fasttext_predictions: Annotated[list[FastTextPrediction], Field(min_length=1, max_length=2)] | None = None
+    regional_prediction: FastTextPrediction | None = None
 
 
 class BatchPrediction(BaseModel):
@@ -114,7 +115,11 @@ def create_app(detector_factory: Callable[[], LanguageDetector] = LanguageDetect
     @app.get("/health/ready")
     def ready():
         detector = get_detector()
-        return {"status": "ready", "model": detector.model_path.name}
+        result = {"status": "ready", "model": detector.model_path.name}
+        regional = getattr(detector, "regional_model_path", None)
+        if regional is not None:
+            result["regional_model"] = regional.name
+        return result
 
     @app.post("/v1/language/predict", response_model=Prediction, response_model_exclude_none=True)
     def predict(body: PredictRequest):

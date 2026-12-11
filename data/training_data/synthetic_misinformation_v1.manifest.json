@@ -1,0 +1,1242 @@
+{
+  "schema_version": 3,
+  "dataset_version": 1,
+  "dataset_file": "synthetic_misinformation_v1.csv",
+  "dataset_sha256": "0f2e9146e0e9fb649ceee72e32dbb66b8f50e08e45d6931148f18aa40c0d7f4c",
+  "evaluation_source": "synthetic",
+  "seed": 42,
+  "generation_method": "Source-grounded AI-authored social-media examples in five languages",
+  "normalization": "Collapse whitespace and strip while preserving Unicode and punctuation",
+  "limitations": [
+    "The acute upper respiratory infection examples focus on common colds.",
+    "Posts share authored claim families and writing patterns. Metrics describe the synthetic test split.",
+    "Language review used AI. Native-speaker verification remains pending."
+  ],
+  "labels": {
+    "not_misinformation": "Posts without endorsement of a false or misleading respiratory-health claim, including accurate statements, genuine questions, neutral mentions, and debunks.",
+    "misinformation": "Assertions or endorsements of false or misleading respiratory-health claims."
+  },
+  "languages": {
+    "en": "English",
+    "tl": "Filipino",
+    "ceb": "Cebuano",
+    "ilo": "Ilocano",
+    "hil": "Hiligaynon"
+  },
+  "split_strategy": "Predefined claim-family splits, stratified by disease",
+  "family_count": 100,
+  "counts_by_split": {
+    "train": 1400,
+    "validation": 300,
+    "test": 300
+  },
+  "counts_by_language_split_label_code_switch": [
+    {
+      "split": "test",
+      "language": "ceb",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "ceb",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "ceb",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "ceb",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "en",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 30
+    },
+    {
+      "split": "test",
+      "language": "en",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 30
+    },
+    {
+      "split": "test",
+      "language": "hil",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "hil",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "hil",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "hil",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "ilo",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "ilo",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "ilo",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "ilo",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "tl",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "tl",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "test",
+      "language": "tl",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "test",
+      "language": "tl",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "train",
+      "language": "ceb",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "ceb",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "ceb",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "ceb",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "en",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 140
+    },
+    {
+      "split": "train",
+      "language": "en",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 140
+    },
+    {
+      "split": "train",
+      "language": "hil",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "hil",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "hil",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "hil",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "ilo",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "ilo",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "ilo",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "ilo",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "tl",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "tl",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "train",
+      "language": "tl",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 112
+    },
+    {
+      "split": "train",
+      "language": "tl",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 28
+    },
+    {
+      "split": "validation",
+      "language": "ceb",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "ceb",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "ceb",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "ceb",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "en",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 30
+    },
+    {
+      "split": "validation",
+      "language": "en",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 30
+    },
+    {
+      "split": "validation",
+      "language": "hil",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "hil",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "hil",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "hil",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "ilo",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "ilo",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "ilo",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "ilo",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "tl",
+      "label": 1,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "tl",
+      "label": 1,
+      "code_switched": "true",
+      "rows": 6
+    },
+    {
+      "split": "validation",
+      "language": "tl",
+      "label": 0,
+      "code_switched": "false",
+      "rows": 24
+    },
+    {
+      "split": "validation",
+      "language": "tl",
+      "label": 0,
+      "code_switched": "true",
+      "rows": 6
+    }
+  ],
+  "claim_families": {
+    "auri_01": {
+      "disease": "AURI",
+      "correction": "You can catch a cold at any time of year.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "auri_02": {
+      "disease": "AURI",
+      "correction": "Lots of different viruses can cause a cold.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_03": {
+      "disease": "AURI",
+      "correction": "A common cold affects the upper airway, including the nose and throat.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_04": {
+      "disease": "AURI",
+      "correction": "A person with a cold can also have a cough.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "auri_05": {
+      "disease": "AURI",
+      "correction": "A blocked nose and a hoarse voice can both occur with a cold.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "auri_06": {
+      "disease": "AURI",
+      "correction": "A common cold can reduce your sense of taste.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_07": {
+      "disease": "AURI",
+      "correction": "Symptoms often begin a few days after the virus infects you.",
+      "source_url": "https://medlineplus.gov/commoncold.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_08": {
+      "disease": "AURI",
+      "correction": "Cold symptoms often come on gradually over a few days.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "auri_09": {
+      "disease": "AURI",
+      "correction": "A cold can last several days.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "auri_10": {
+      "disease": "AURI",
+      "correction": "Young children's colds can last longer than adults' colds.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_11": {
+      "disease": "AURI",
+      "correction": "A middle ear infection can follow a cold.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_12": {
+      "disease": "AURI",
+      "correction": "A sinus infection can develop as a complication of a cold.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_13": {
+      "disease": "AURI",
+      "correction": "Sneezing is a common cold symptom in adults as well as children.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_14": {
+      "disease": "AURI",
+      "correction": "A mild fever can come with a cold.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_15": {
+      "disease": "AURI",
+      "correction": "Mild body aches can happen with a common cold.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_16": {
+      "disease": "AURI",
+      "correction": "A common cold can trigger asthma symptoms.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_17": {
+      "disease": "AURI",
+      "correction": "Colds and flu are caused by different viruses.",
+      "source_url": "https://www.cdc.gov/flu/about/coldflu.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_18": {
+      "disease": "AURI",
+      "correction": "A cold can make it harder for small children to sleep.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_19": {
+      "disease": "AURI",
+      "correction": "Pressure in the face can come with a cold.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_20": {
+      "disease": "AURI",
+      "correction": "There's no vaccine specifically against the common cold.",
+      "source_url": "https://medlineplus.gov/commoncold.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_21": {
+      "disease": "AURI",
+      "correction": "Evidence that vitamin C supplements prevent colds is limited.",
+      "source_url": "https://www.nhs.uk/conditions/common-cold/",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "auri_22": {
+      "disease": "AURI",
+      "correction": "Cold remedies sold without a prescription can ease symptoms temporarily while the infection runs its course.",
+      "source_url": "https://www.cdc.gov/common-cold/treatment/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_23": {
+      "disease": "AURI",
+      "correction": "Mucus can turn yellow during a viral cold, so color alone doesn't show a bacterial infection.",
+      "source_url": "https://www.cdc.gov/common-cold/media/pdfs/2024/04/CommonCold_fact_sheet_508.pdf",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "auri_24": {
+      "disease": "AURI",
+      "correction": "A sore throat and a runny nose can happen together during a common cold.",
+      "source_url": "https://medlineplus.gov/commoncold.html",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "auri_25": {
+      "disease": "AURI",
+      "correction": "Children often get more colds than adults.",
+      "source_url": "https://www.cdc.gov/common-cold/about/",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "covid_01": {
+      "disease": "COVID",
+      "correction": "COVID-19 vaccination does not affect viral diagnostic tests such as PCR and antigen tests.",
+      "source_url": "https://www.cdc.gov/covid/hcp/clinical-care/overview-testing-sars-cov-2.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_02": {
+      "disease": "COVID",
+      "correction": "People can recover from COVID-19 and then become infected again.",
+      "source_url": "https://www.cdc.gov/covid/about/reinfection.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_03": {
+      "disease": "COVID",
+      "correction": "Loss of smell is one possible symptom of COVID-19. People with COVID can retain their sense of smell.",
+      "source_url": "https://www.cdc.gov/covid/signs-symptoms/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_04": {
+      "disease": "COVID",
+      "correction": "COVID-19 can include digestive symptoms such as nausea or diarrhea.",
+      "source_url": "https://www.cdc.gov/covid/signs-symptoms/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_05": {
+      "disease": "COVID",
+      "correction": "Children can develop severe COVID-19, although their risk is generally lower than that of older adults.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_06": {
+      "disease": "COVID",
+      "correction": "Long COVID can occur following COVID-19 that did not require hospitalization.",
+      "source_url": "https://www.who.int/docs/default-source/coronaviruse/risk-comms-updates/update54_clinical_long_term_effects.pdf#page=5",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_07": {
+      "disease": "COVID",
+      "correction": "Memory or concentration problems can be part of long COVID.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_08": {
+      "disease": "COVID",
+      "correction": "Long COVID symptoms can improve or disappear and later return.",
+      "source_url": "https://www.cdc.gov/long-covid/hcp/clinical-guidance/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_09": {
+      "disease": "COVID",
+      "correction": "COVID-19 is the disease name. SARS-CoV-2 is the name of the virus that causes it.",
+      "source_url": "https://www.who.int/emergencies/diseases/novel-coronavirus-2019/technical-guidance/naming-the-coronavirus-disease-(covid-2019)-and-the-virus-that-causes-it",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_10": {
+      "disease": "COVID",
+      "correction": "COVID-19 transmission occurs in hot, humid climates as well as colder climates.",
+      "source_url": "https://www.who.int/news-room/questions-and-answers/item/coronavirus-disease-covid-19-climate-change",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "covid_11": {
+      "disease": "COVID",
+      "correction": "COVID symptoms can appear days after exposure rather than necessarily on the same day.",
+      "source_url": "https://www.cdc.gov/covid/signs-symptoms/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_12": {
+      "disease": "COVID",
+      "correction": "Influenza vaccination protects against influenza, not COVID-19.",
+      "source_url": "https://www.who.int/news-room/questions-and-answers/item/coronavirus-disease-covid-19-similarities-and-differences-with-influenza",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "covid_13": {
+      "disease": "COVID",
+      "correction": "Rapid antigen tests detect viral antigens rather than the immune system's antibodies.",
+      "source_url": "https://www.cdc.gov/covid/hcp/clinical-care/overview-testing-sars-cov-2.html",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "covid_14": {
+      "disease": "COVID",
+      "correction": "A positive COVID-19 antibody test cannot establish a current infection. It can reflect past infection or vaccination, depending on the test.",
+      "source_url": "https://www.cdc.gov/covid/hcp/clinical-care/overview-testing-sars-cov-2.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_15": {
+      "disease": "COVID",
+      "correction": "A PCR test can remain positive for some time after a prior COVID-19 infection.",
+      "source_url": "https://www.cdc.gov/covid/testing/",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "covid_16": {
+      "disease": "COVID",
+      "correction": "Flu and COVID-19 cannot reliably be distinguished by symptoms alone because symptoms overlap.",
+      "source_url": "https://www.cdc.gov/covid/signs-symptoms/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_17": {
+      "disease": "COVID",
+      "correction": "Children and adolescents can experience post COVID-19 condition.",
+      "source_url": "https://www.who.int/europe/news-room/05-10-2023-what-is-wrong-with-me---children-face-a-frustrating-lack-of-answers-about-long-covid",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_18": {
+      "disease": "COVID",
+      "correction": "mRNA COVID-19 vaccines do not alter the recipient's DNA.",
+      "source_url": "https://www.who.int/news/item/17-05-2022-statement-for-healthcare-professionals-how-covid-19-vaccines-are-regulated-for-safety-and-effectiveness/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_19": {
+      "disease": "COVID",
+      "correction": "Evidence does not show that COVID-19 vaccines interfere with fertility.",
+      "source_url": "https://www.who.int/news-room/questions-and-answers/item/coronavirus-disease-(covid-19)-vaccines",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_20": {
+      "disease": "COVID",
+      "correction": "COVID-19 vaccines do not make the recipient or the injection site magnetic.",
+      "source_url": "https://archive.cdc.gov/www_cdc_gov/coronavirus/2019-ncov/vaccines/facts.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_21": {
+      "disease": "COVID",
+      "correction": "Domestic cats can acquire SARS-CoV-2 infections.",
+      "source_url": "https://www.cdc.gov/mmwr/volumes/69/wr/mm6923e3.htm",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "covid_22": {
+      "disease": "COVID",
+      "correction": "Pregnancy increases the risk of severe illness from COVID-19.",
+      "source_url": "https://www.cdc.gov/covid/hcp/clinical-care/considerations-special-groups.html",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "covid_23": {
+      "disease": "COVID",
+      "correction": "Some people with long COVID have difficulty with daily activities, including work or school.",
+      "source_url": "https://www.cdc.gov/long-covid/about/index.html",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "covid_24": {
+      "disease": "COVID",
+      "correction": "COVID-19 vaccines reduce the risk of severe illness, but a vaccinated person can still get COVID-19.",
+      "source_url": "https://www.who.int/news-room/questions-and-answers/item/coronavirus-disease-(covid-19)-vaccines",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "covid_25": {
+      "disease": "COVID",
+      "correction": "There is no single laboratory test that can definitively diagnose long COVID.",
+      "source_url": "https://www.cdc.gov/long-covid/hcp/clinical-guidance/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_01": {
+      "disease": "PN",
+      "correction": "Pneumonia can affect one lung or both lungs.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_02": {
+      "disease": "PN",
+      "correction": "Pneumonia can fill the lungs’ air sacs with fluid or pus.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_03": {
+      "disease": "PN",
+      "correction": "Both viruses and bacteria can cause pneumonia.",
+      "source_url": "https://www.cdc.gov/pneumonia/about/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_04": {
+      "disease": "PN",
+      "correction": "Pneumonia can develop after food or liquid accidentally enters the lungs.",
+      "source_url": "https://medlineplus.gov/pneumonia.html",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "pn_05": {
+      "disease": "PN",
+      "correction": "Anyone can get pneumonia, including young adults.",
+      "source_url": "https://medlineplus.gov/pneumonia.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_06": {
+      "disease": "PN",
+      "correction": "A child can have pneumonia even without fever.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "pn_07": {
+      "disease": "PN",
+      "correction": "A pneumonia cough can be dry or bring up mucus.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_08": {
+      "disease": "PN",
+      "correction": "With pneumonia, the chest may hurt when you breathe or cough.",
+      "source_url": "https://www.cdc.gov/pneumonia/about/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_09": {
+      "disease": "PN",
+      "correction": "An older adult with pneumonia may become unusually confused.",
+      "source_url": "https://medlineplus.gov/pneumonia.html",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "pn_10": {
+      "disease": "PN",
+      "correction": "Walking pneumonia is a milder form of pneumonia, often due to Mycoplasma pneumoniae.",
+      "source_url": "https://www.cdc.gov/mycoplasma/about/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_11": {
+      "disease": "PN",
+      "correction": "Pneumonia can start in the community as well as in healthcare settings.",
+      "source_url": "https://www.cdc.gov/pneumonia/about/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_12": {
+      "disease": "PN",
+      "correction": "A chest X-ray can help with diagnosing pneumonia.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia/diagnosis",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "pn_13": {
+      "disease": "PN",
+      "correction": "Pneumonia can lower the oxygen level in your blood.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia/diagnosis",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "pn_14": {
+      "disease": "PN",
+      "correction": "Doctors can diagnose pneumonia even when the exact germ is unknown.",
+      "source_url": "https://www.cdc.gov/pneumonia/about/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_15": {
+      "disease": "PN",
+      "correction": "Pneumococcal vaccination protects against some causes of pneumonia.",
+      "source_url": "https://www.cdc.gov/pneumonia/prevention/",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "pn_16": {
+      "disease": "PN",
+      "correction": "Diabetes can increase the risk of pneumonia.",
+      "source_url": "https://medlineplus.gov/pneumonia.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_17": {
+      "disease": "PN",
+      "correction": "Parental smoking is a risk factor for pneumonia in children.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_18": {
+      "disease": "PN",
+      "correction": "Undernourished children can be more vulnerable to pneumonia.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_19": {
+      "disease": "PN",
+      "correction": "Viral pneumonia can be serious enough to require hospital care.",
+      "source_url": "https://medlineplus.gov/pneumonia.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_20": {
+      "disease": "PN",
+      "correction": "Tiredness can continue while someone recovers from pneumonia.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia/recovery",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "pn_21": {
+      "disease": "PN",
+      "correction": "A lung abscess can be a complication of pneumonia.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia/diagnosis",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "pn_22": {
+      "disease": "PN",
+      "correction": "Pneumonia symptoms can develop suddenly or gradually.",
+      "source_url": "https://www.nhs.uk/conditions/pneumonia/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_23": {
+      "disease": "PN",
+      "correction": "A phlegm sample can help identify the germ behind pneumonia.",
+      "source_url": "https://www.nhlbi.nih.gov/health/pneumonia/diagnosis",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_24": {
+      "disease": "PN",
+      "correction": "Fast breathing can be a sign of pneumonia in a young child.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/pneumonia",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "pn_25": {
+      "disease": "PN",
+      "correction": "Nausea or vomiting can occur with pneumonia.",
+      "source_url": "https://www.cdc.gov/pneumonia/about/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_01": {
+      "disease": "TB",
+      "correction": "A bacterium, Mycobacterium tuberculosis, causes TB.",
+      "source_url": "https://www.cdc.gov/tb/causes/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_02": {
+      "disease": "TB",
+      "correction": "Sharing dishes is not a route by which TB germs spread.",
+      "source_url": "https://www.cdc.gov/tb/causes/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_03": {
+      "disease": "TB",
+      "correction": "People with inactive TB cannot spread TB germs to others.",
+      "source_url": "https://www.cdc.gov/tb/causes/",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "tb_04": {
+      "disease": "TB",
+      "correction": "Inactive TB can become active years after the original infection.",
+      "source_url": "https://www.cdc.gov/tb/about/inactive-tuberculosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_05": {
+      "disease": "TB",
+      "correction": "TB can affect the kidneys as well as the lungs.",
+      "source_url": "https://www.cdc.gov/tb/signs-symptoms/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_06": {
+      "disease": "TB",
+      "correction": "TB disease can occur without noticeable signs or symptoms.",
+      "source_url": "https://www.cdc.gov/tb/hcp/clinical-overview/tuberculosis-disease.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_07": {
+      "disease": "TB",
+      "correction": "An abnormal chest X-ray can suggest TB but cannot establish the diagnosis by itself.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_08": {
+      "disease": "TB",
+      "correction": "A positive TB blood test indicates likely infection. It does not distinguish inactive TB from active disease on its own.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_09": {
+      "disease": "TB",
+      "correction": "A trained reader evaluates the raised, firm reaction and risk factors. Redness alone does not determine a positive TB skin test.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/tuberculin-skin-test.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_10": {
+      "disease": "TB",
+      "correction": "A negative TB blood test makes infection less likely but cannot exclude TB disease in all patients.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/interferon-gamma-release-assay.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_11": {
+      "disease": "TB",
+      "correction": "Inactive TB infection remains possible after BCG vaccination.",
+      "source_url": "https://www.cdc.gov/tb/about/inactive-tuberculosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_12": {
+      "disease": "TB",
+      "correction": "BCG can protect children against severe forms of TB such as TB meningitis.",
+      "source_url": "https://www.cdc.gov/tb/hcp/vaccines/index.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_13": {
+      "disease": "TB",
+      "correction": "BCG does not cause a positive TB blood test, although it can affect TB skin-test results.",
+      "source_url": "https://www.cdc.gov/tb/hcp/vaccines/index.html",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "tb_14": {
+      "disease": "TB",
+      "correction": "Drug resistance describes the TB bacteria, rather than a patient becoming resistant to TB medication.",
+      "source_url": "https://www.cdc.gov/tb/about/drug-resistant.html",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "tb_15": {
+      "disease": "TB",
+      "correction": "People with diabetes and inactive TB face a higher risk of developing active TB.",
+      "source_url": "https://www.cdc.gov/tb/webcourses/tb101/page5108.html",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "tb_16": {
+      "disease": "TB",
+      "correction": "A trained worker reads a TB skin-test reaction 48 to 72 hours after placement.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/tuberculin-skin-test.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_17": {
+      "disease": "TB",
+      "correction": "TB disease affects all ages, including young children.",
+      "source_url": "https://www.cdc.gov/tb/hcp/clinical-overview/tuberculosis-disease.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_18": {
+      "disease": "TB",
+      "correction": "Inactive TB involves living but inactive TB bacteria in the body.",
+      "source_url": "https://www.cdc.gov/tb/about/inactive-tuberculosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_19": {
+      "disease": "TB",
+      "correction": "A physical examination alone cannot confirm or rule out TB disease.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_20": {
+      "disease": "TB",
+      "correction": "TB disease can cause symptoms beyond a cough, including fatigue, appetite loss, or night sweats.",
+      "source_url": "https://www.cdc.gov/tb/signs-symptoms/",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "tb_21": {
+      "disease": "TB",
+      "correction": "Someone without a previous history of TB treatment can get drug-resistant TB.",
+      "source_url": "https://www.cdc.gov/tb/hcp/clinical-overview/drug-resistant-tuberculosis-disease.html",
+      "verified_on": "2026-12-09",
+      "split": "validation"
+    },
+    "tb_22": {
+      "disease": "TB",
+      "correction": "TB is treatable and curable.",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis",
+      "verified_on": "2026-12-09",
+      "split": "test"
+    },
+    "tb_23": {
+      "disease": "TB",
+      "correction": "A sputum sample can be used to look for TB bacteria.",
+      "source_url": "https://www.cdc.gov/tb/hcp/testing-diagnosis/clinical-and-laboratory-diagnosis.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_24": {
+      "disease": "TB",
+      "correction": "Pulmonary TB can cause chest pain among other possible symptoms.",
+      "source_url": "https://www.cdc.gov/tb/signs-symptoms/",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    },
+    "tb_25": {
+      "disease": "TB",
+      "correction": "People with HIV and untreated inactive TB are at elevated risk of progressing to TB disease.",
+      "source_url": "https://www.cdc.gov/tb/risk-factors/hiv.html",
+      "verified_on": "2026-12-09",
+      "split": "train"
+    }
+  },
+  "quality_review": {
+    "method": "Stratified AI review of phrasing, claim stance, and code-switching",
+    "reviewed_ids": [
+      "auri_01_ceb_assertion",
+      "auri_01_hil_hard_negative",
+      "auri_01_ilo_factual",
+      "auri_02_ceb_hard_negative",
+      "auri_03_hil_endorsement",
+      "auri_04_ceb_endorsement",
+      "auri_04_en_assertion",
+      "auri_04_ilo_assertion",
+      "auri_05_en_hard_negative",
+      "auri_05_hil_assertion",
+      "auri_07_en_factual",
+      "auri_08_hil_hard_negative",
+      "auri_09_tl_factual",
+      "auri_10_ceb_endorsement",
+      "auri_11_ilo_factual",
+      "auri_11_tl_assertion",
+      "auri_15_ilo_endorsement",
+      "auri_18_ceb_factual",
+      "auri_20_en_assertion",
+      "auri_21_hil_factual",
+      "auri_21_tl_factual",
+      "auri_23_tl_endorsement",
+      "auri_24_en_endorsement",
+      "auri_25_ilo_hard_negative",
+      "auri_25_tl_hard_negative",
+      "covid_02_en_endorsement",
+      "covid_02_ilo_factual",
+      "covid_04_hil_hard_negative",
+      "covid_05_hil_endorsement",
+      "covid_05_ilo_endorsement",
+      "covid_06_hil_factual",
+      "covid_08_ceb_endorsement",
+      "covid_10_ceb_hard_negative",
+      "covid_10_ilo_assertion",
+      "covid_13_ceb_factual",
+      "covid_13_hil_endorsement",
+      "covid_13_tl_assertion",
+      "covid_14_ilo_hard_negative",
+      "covid_14_tl_hard_negative",
+      "covid_15_ceb_assertion",
+      "covid_18_ceb_factual",
+      "covid_18_en_hard_negative",
+      "covid_20_en_assertion",
+      "covid_21_hil_assertion",
+      "covid_21_tl_assertion",
+      "covid_22_tl_endorsement",
+      "covid_23_en_hard_negative",
+      "covid_23_ilo_endorsement",
+      "covid_25_en_factual",
+      "covid_25_tl_factual",
+      "pn_01_en_endorsement",
+      "pn_01_tl_factual",
+      "pn_02_ceb_endorsement",
+      "pn_03_hil_hard_negative",
+      "pn_03_ilo_factual",
+      "pn_04_en_assertion",
+      "pn_05_tl_hard_negative",
+      "pn_08_ceb_hard_negative",
+      "pn_09_hil_endorsement",
+      "pn_09_ilo_factual",
+      "pn_09_tl_hard_negative",
+      "pn_11_ilo_assertion",
+      "pn_13_hil_endorsement",
+      "pn_14_hil_assertion",
+      "pn_14_tl_endorsement",
+      "pn_15_ceb_assertion",
+      "pn_15_en_assertion",
+      "pn_16_en_hard_negative",
+      "pn_21_ceb_factual",
+      "pn_22_ceb_assertion",
+      "pn_22_ilo_endorsement",
+      "pn_24_hil_factual",
+      "pn_25_en_factual",
+      "pn_25_ilo_hard_negative",
+      "pn_25_tl_assertion",
+      "tb_01_hil_endorsement",
+      "tb_02_en_factual",
+      "tb_02_tl_endorsement",
+      "tb_03_hil_assertion",
+      "tb_04_ilo_factual",
+      "tb_04_tl_hard_negative",
+      "tb_05_ceb_endorsement",
+      "tb_05_hil_hard_negative",
+      "tb_08_tl_assertion",
+      "tb_11_ceb_assertion",
+      "tb_12_en_assertion",
+      "tb_14_ilo_assertion",
+      "tb_14_tl_endorsement",
+      "tb_16_ceb_hard_negative",
+      "tb_17_tl_factual",
+      "tb_20_ceb_factual",
+      "tb_20_en_endorsement",
+      "tb_21_ceb_factual",
+      "tb_21_ilo_hard_negative",
+      "tb_22_en_hard_negative",
+      "tb_22_hil_factual",
+      "tb_23_ilo_endorsement",
+      "tb_24_en_hard_negative",
+      "tb_25_hil_factual",
+      "tb_25_ilo_assertion"
+    ],
+    "native_speaker_verified": false,
+    "near_duplicate_method": "char_wb TF-IDF cosine; character ngrams 3–5; lowercase audit only",
+    "near_duplicate_threshold": 0.88,
+    "near_duplicate_candidates": 25,
+    "cross_split_candidates": 0
+  },
+  "revised_on": "2026-12-10",
+  "label_ids": {
+    "not_misinformation": 0,
+    "misinformation": 1
+  },
+  "counts_by_label": {
+    "1": 1000,
+    "0": 1000
+  },
+  "counts_by_example_type": {
+    "assertion": 500,
+    "debunk": 185,
+    "endorsement": 500,
+    "factual": 500,
+    "neutral_mention": 125,
+    "question": 190
+  }
+}

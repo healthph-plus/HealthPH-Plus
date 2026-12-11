@@ -59,6 +59,23 @@ test("single and batch requests preserve the JSON contract", async (t) => {
   ]);
 });
 
+test("regional predictions preserve the general FastText candidates", async (t) => {
+  const regional = {
+    ...twoLanguagePrediction,
+    language: "hil",
+    cleaned_text: "may hilanat ako halin sang kahapon",
+    prediction_source: "regional_fasttext",
+    regional_prediction: { language: "hil", confidence: 0.97, confidence_percentage: 97 },
+  };
+  const { serviceUrl } = await serve(t, (request, response) => {
+    const body = request.url.endsWith("predict-batch") ? { results: [regional] } : regional;
+    response.end(JSON.stringify(body));
+  });
+  const client = createLanguageClient({ serviceUrl });
+  assert.deepEqual(await client.predict(regional.cleaned_text, { topK: 2 }), regional);
+  assert.deepEqual(await client.predictBatch([regional.cleaned_text], { topK: 2 }), { results: [regional] });
+});
+
 test("optional candidates forward only specified options for single and batch requests", async (t) => {
   const requests = [];
   const { serviceUrl } = await serve(t, async (request, response) => {
