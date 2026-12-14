@@ -216,11 +216,13 @@ artifacts
 data
 data/training_data
 
-# Version the synthetic sentiment and misinformation corpora and their metadata.
+# Version the shared training dataset and its synthetic sources.
 !/data/
 /data/*
 !/data/training_data/
 /data/training_data/*
+!/data/training_data/gold_standard_final.csv
+!/data/training_data/gold_standard_final.manifest.json
 !/data/training_data/synthetic_sentiment_v1.csv
 !/data/training_data/synthetic_sentiment_v1.manifest.json
 !/data/training_data/synthetic_sentiment_v1.quality.json

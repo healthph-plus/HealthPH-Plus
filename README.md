@@ -210,6 +210,16 @@ validation-tuned thresholds, and synthetic evaluation reports are saved under
 `artifacts/binary_sentiment/<run_id>/xlmr/` and `tfidf_logreg/`. Use the service's
 export command with the completed run's `xlmr/` directory to update the model.
 
+### Misinformation detection integration
+
+The standalone XLM-RoBERTa service provides a Python predictor, HTTP API on
+port **8005**, and JavaScript client. Share the service folder with its exported
+`model/` bundle. [Misinformation service setup and handoff](misinformation-detection-service/README.md)
+
+The notebook compares XLM-RoBERTa with TF-IDF on family-disjoint synthetic splits
+and saves the validation thresholds under `artifacts/misinformation/<run_id>/`.
+[Misinformation training notebook](notebooks/11_misinformation_xlmr.ipynb)
+
 ### Model performance reports
 
 The ELECTRA, classic multilabel, mBERT sentiment, and XLM-RoBERTa notebooks use

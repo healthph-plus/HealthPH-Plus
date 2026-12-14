@@ -76,15 +76,50 @@ No Hiligaynon rows are currently visible in `merged_data.csv`, despite Hiligayno
 
 ### Training and Annotation Data
 
+`data/training_data/gold_standard_final.csv` is the shared input for the HealthPH+
+post classifiers. It contains 11,639 distinct posts and stores each post's
+train, validation, or test membership.
+
+| Notebook task | Train | Validation | Test | Label |
+|---|---:|---:|---:|---|
+| Disease | 3,711 | 464 | 464 | `annotate` in AURI, PN, TB, COVID order |
+| Sentiment | 3,500 | 750 | 750 | `sentiment_label`, with 0 for calm and 1 for worried |
+| Misinformation | 1,400 | 300 | 300 | `misinformation_label`, with 1 for misinformation |
+| Regional language | 3,500 | 750 | 750 | `language` on the sentiment corpus rows |
+
+The regional-language notebook also loads its public corpora. Forecasting loads
+timestamped posts from `data/processed/merged_data.csv`. Saved notebook outputs
+reflect the datasets used by their original runs.
+
+An empty task label means the post has no annotation for that task. Zero
+is a supplied class label. `disease_topic` records the topic of a synthetic
+misinformation example. `source_rows` records the curated input record numbers
+starting at 1 after the header. The adjacent manifest records source hashes,
+label coverage, conflicting disease annotations, and misinformation family evidence.
+
+From the repository root, rebuild the checked-in CSV and manifest in the project
+environment.
+
+```sh
+python -m healthph_plus.training_data build
+```
+
+The rebuild reads `gold_standard.csv`, `synthetic_sentiment_v1.csv`, and
+`synthetic_misinformation_v1.csv` in `data/training_data/`. It collapses
+consistent disease duplicates and excludes all 1,651 conflicting post groups.
+Both synthetic corpora retain their authored, family-disjoint splits.
+
+#### Annotation and keyword exports
+
 | Dataset | Rows | Columns | Notes |
 |---|---:|---:|---|
 | `data/training_data/annotation_ready.csv` | 30,264 | 4 | Exposes `cleaned_text`, `disease`, `misinformation`, `sentiment`; label fields are currently blank. |
 | `data/training_data/annotation_ready.xlsx` | - | - | Spreadsheet version of the annotation-ready dataset. |
-| `data/training_data/gold_standard.csv` | 21,968 | 2 | Existing gold-standard annotation source with `post` and `annotate`. |
-| `data/training_data/training_1.csv` | 21,968 | 4 | Adds misinformation and sentiment fields to gold-standard-style data. |
-| `data/training_data/training_2.csv` | 40,482 | 4 | Full processed training-style data with disease vectors, misinformation, and sentiment. |
+| `data/training_data/gold_standard.csv` | 21,968 | 2 | Curated disease annotation source with `post` and `annotate`. |
+| `data/training_data/training_1.csv` | 21,968 | 4 | Historical copy of the disease annotations with placeholder zeros for sentiment and misinformation. |
+| `data/training_data/training_2.csv` | 40,482 | 4 | Keyword-based disease export with placeholder zeros for sentiment and misinformation. |
 
-`training_2.csv` currently has all misinformation and sentiment values set to `0`, so it should not be treated as a validated source for those tasks without review. The most common disease vectors in `training_2.csv` are:
+The most common keyword-generated disease vectors in `training_2.csv` are:
 
 | Disease Vector | Rows |
 |---|---:|
@@ -217,11 +252,10 @@ README setup instructions currently say `pip install requirements.txt`; the usua
 
 ## Recommended Next Steps
 
-1. Decide which dataset is the source of truth for modeling: `gold_standard.csv`, `training_2.csv`, or a newly validated annotation export.
-2. Audit keyword-generated disease labels, especially all-positive `[1,1,1,1]` rows.
-3. Complete or sample-review `annotation_ready.csv` before using it as supervised training data.
-4. Regenerate `merged_data.csv` or add an export that conforms to schema version 2.2.
-5. Improve coverage for Ilocano and Hiligaynon data collection.
-6. Compare classic and transformer models on the same validated train/validation/test split.
-7. Move repeated notebook logic into package modules under `healthph_plus/`.
-8. Fix README setup instructions to use `pip install -r requirements.txt`.
+1. Audit keyword-generated disease labels, especially all-positive `[1,1,1,1]` rows.
+2. Complete or sample-review `annotation_ready.csv` before using it as supervised training data.
+3. Regenerate `merged_data.csv` or add an export that conforms to schema version 2.2.
+4. Improve coverage for Ilocano and Hiligaynon data collection.
+5. Compare classic and transformer models on the same validated train/validation/test split.
+6. Move repeated notebook logic into package modules under `healthph_plus/`.
+7. Fix README setup instructions to use `pip install -r requirements.txt`.

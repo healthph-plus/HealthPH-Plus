@@ -17,6 +17,7 @@ greenlet==3.3.2
 idna==3.11
 ipykernel==6.29.5
 ipython==8.30.0
+iterative-stratification==0.1.9
 jedi==0.19.2
 joblib==1.4.2
 jupyter_client==8.6.3

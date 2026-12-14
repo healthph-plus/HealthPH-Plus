@@ -47,6 +47,14 @@ def load_sentiment_data(path, *, min_class_rows=10, enforce_v1_quotas=True):
     """
     path = Path(path)
     raw = pd.read_csv(path, dtype=str, encoding='utf-8-sig', keep_default_na=False)
+    clean, audit = prepare_sentiment_data(
+        raw, min_class_rows=min_class_rows, enforce_v1_quotas=enforce_v1_quotas,
+    )
+    return clean, {'dataset_path': str(path.resolve()), 'dataset_sha256': sha256_file(path), **audit}
+
+
+def prepare_sentiment_data(raw, *, min_class_rows=10, enforce_v1_quotas=True):
+    """Validate a sentiment view and prepare its model inputs and audit counts."""
     missing = {'post', 'sentiment_label'} - set(raw)
     if missing:
         raise ValueError(f'Missing columns: {sorted(missing)}')
@@ -105,7 +113,6 @@ def load_sentiment_data(path, *, min_class_rows=10, enforce_v1_quotas=True):
                         if cell['code_switched'].eq('true').sum() != mixed:
                             raise ValueError(f'Incorrect code-switch quota: {language}/{split}/{label}')
     audit = {
-        'dataset_path': str(path.resolve()), 'dataset_sha256': sha256_file(path),
         'raw_rows': len(raw), 'unique_rows': len(clean), 'duplicates_removed': int(duplicates.sum()),
         'conflicting_texts': 0, 'raw_class_counts': frame.label.value_counts().sort_index().to_dict(),
         'unique_class_counts': counts.to_dict(), 'evaluation_source': 'synthetic' if synthetic else 'unspecified_legacy',
