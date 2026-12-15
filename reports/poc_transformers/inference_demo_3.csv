@@ -1,0 +1,5 @@
+label,score,threshold,selected,elapsed_ms,text
+AURI,0.978638231754303,0.16,True,5.955207991064526,"feeling okay, no symptoms today"
+PN,0.9383078217506409,0.28,True,5.955207991064526,"feeling okay, no symptoms today"
+TB,0.9421529769897461,0.53,True,5.955207991064526,"feeling okay, no symptoms today"
+COVID,0.9773042798042297,0.2,True,5.955207991064526,"feeling okay, no symptoms today"

@@ -1,0 +1,34 @@
+[
+  {
+    "label":"AURI",
+    "score":0.978638231754303,
+    "threshold":0.16,
+    "selected":true,
+    "elapsed_ms":5.955207991064526,
+    "text":"feeling okay, no symptoms today"
+  },
+  {
+    "label":"PN",
+    "score":0.938307821750641,
+    "threshold":0.28,
+    "selected":true,
+    "elapsed_ms":5.955207991064526,
+    "text":"feeling okay, no symptoms today"
+  },
+  {
+    "label":"TB",
+    "score":0.942152976989746,
+    "threshold":0.53,
+    "selected":true,
+    "elapsed_ms":5.955207991064526,
+    "text":"feeling okay, no symptoms today"
+  },
+  {
+    "label":"COVID",
+    "score":0.97730427980423,
+    "threshold":0.2,
+    "selected":true,
+    "elapsed_ms":5.955207991064526,
+    "text":"feeling okay, no symptoms today"
+  }
+]

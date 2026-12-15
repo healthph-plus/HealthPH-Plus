@@ -1,0 +1,18 @@
+{
+  "model_name": "electra_local_finetuned",
+  "task": "multilabel",
+  "labels": [
+    "AURI",
+    "PN",
+    "TB",
+    "COVID"
+  ],
+  "thresholds": [
+    0.16,
+    0.28,
+    0.53,
+    0.2
+  ],
+  "threshold_context": "Validation-tuned thresholds",
+  "loss_name": "Unweighted BCE loss"
+}

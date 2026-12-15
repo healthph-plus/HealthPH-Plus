@@ -1,0 +1,5 @@
+label,score,threshold,selected,elapsed_ms,text
+AURI,0.9880067110061646,0.16,True,7.805166009347886,"I have fever, dry cough, and sore throat for 2 days."
+PN,0.9646500945091248,0.28,True,7.805166009347886,"I have fever, dry cough, and sore throat for 2 days."
+TB,0.9656606316566467,0.53,True,7.805166009347886,"I have fever, dry cough, and sore throat for 2 days."
+COVID,0.9877392649650574,0.2,True,7.805166009347886,"I have fever, dry cough, and sore throat for 2 days."

@@ -1,0 +1,34 @@
+[
+  {
+    "label":"AURI",
+    "score":0.988006711006164,
+    "threshold":0.16,
+    "selected":true,
+    "elapsed_ms":7.805166009347886,
+    "text":"I have fever, dry cough, and sore throat for 2 days."
+  },
+  {
+    "label":"PN",
+    "score":0.964650094509125,
+    "threshold":0.28,
+    "selected":true,
+    "elapsed_ms":7.805166009347886,
+    "text":"I have fever, dry cough, and sore throat for 2 days."
+  },
+  {
+    "label":"TB",
+    "score":0.965660631656647,
+    "threshold":0.53,
+    "selected":true,
+    "elapsed_ms":7.805166009347886,
+    "text":"I have fever, dry cough, and sore throat for 2 days."
+  },
+  {
+    "label":"COVID",
+    "score":0.987739264965057,
+    "threshold":0.2,
+    "selected":true,
+    "elapsed_ms":7.805166009347886,
+    "text":"I have fever, dry cough, and sore throat for 2 days."
+  }
+]

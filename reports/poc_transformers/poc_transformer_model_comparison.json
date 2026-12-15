@@ -1,7 +1,7 @@
 {
   "electra_local_finetuned": {
     "base_model_name": "google/electra-small-discriminator",
-    "local_weights_path": "/Users/gelo-p1/Documents/GitHub/HealthPH-Plus/artifacts/poc_transformers/electra_local_finetuned/trainer_output/checkpoint-39546/model.safetensors",
+    "local_weights_path": "/Users/gelo-p1/Documents/GitHub/HealthPH-Plus/artifacts/poc_transformers/electra_local_finetuned/trainer_output/checkpoint-12064/model.safetensors",
     "local_weights_source": "trained_artifact",
     "report_artifacts": {
       "loss_history_csv": "/Users/gelo-p1/Documents/GitHub/HealthPH-Plus/reports/poc_transformers/electra_local_finetuned_training_validation_loss.csv",
@@ -13,136 +13,136 @@
     "validation": {
       "threshold_f1": {
         "AURI": {
-          "precision": 0.7982142857142858,
-          "recall": 0.7221324717285945,
-          "f1": 0.7582697201017812
+          "precision": 0.7308823529411764,
+          "recall": 0.802907915993538,
+          "f1": 0.7652040030792918
         },
         "PN": {
-          "precision": 0.5268817204301075,
-          "recall": 0.5530474040632054,
-          "f1": 0.539647577092511
+          "precision": 0.5395348837209303,
+          "recall": 0.5237020316027088,
+          "f1": 0.5315005727376861
         },
         "TB": {
-          "precision": 0.6471663619744058,
-          "recall": 0.6679245283018868,
-          "f1": 0.6573816155988857
+          "precision": 0.6504237288135594,
+          "recall": 0.5792452830188679,
+          "f1": 0.6127744510978044
         },
         "COVID": {
-          "precision": 0.783068783068783,
-          "recall": 0.7184466019417476,
-          "f1": 0.7493670886075949
+          "precision": 0.7257824143070045,
+          "recall": 0.7880258899676376,
+          "f1": 0.7556245151280062
         }
       },
       "metrics": {
-        "loss": 0.7154176831245422,
-        "accuracy": 0.6877560309512972,
-        "exact_match_ratio": 0.6877560309512972,
-        "micro_precision": 0.6965871902758298,
-        "micro_recall": 0.6742081447963801,
-        "micro_f1": 0.685214991952173,
-        "macro_precision": 0.6888327877968956,
-        "macro_recall": 0.6653877515088586,
-        "macro_f1": 0.6761665003501932,
-        "hamming_loss": 0.15578060992262174,
+        "loss": 0.6736069917678833,
+        "accuracy": 0.6954938552571689,
+        "exact_match_ratio": 0.6954938552571689,
+        "micro_precision": 0.6759875721260542,
+        "micro_recall": 0.6891402714932127,
+        "micro_f1": 0.6825005601613264,
+        "macro_precision": 0.6616558449456676,
+        "macro_recall": 0.673470280145688,
+        "macro_f1": 0.6662758855106972,
+        "hamming_loss": 0.16124260355029585,
         "per_label": {
           "AURI": {
-            "precision": 0.7982142857142858,
-            "recall": 0.7221324717285945,
-            "f1": 0.7582697201017812
+            "precision": 0.7308823529411764,
+            "recall": 0.802907915993538,
+            "f1": 0.7652040030792918
           },
           "PN": {
-            "precision": 0.5268817204301075,
-            "recall": 0.5530474040632054,
-            "f1": 0.539647577092511
+            "precision": 0.5395348837209303,
+            "recall": 0.5237020316027088,
+            "f1": 0.5315005727376861
           },
           "TB": {
-            "precision": 0.6471663619744058,
-            "recall": 0.6679245283018868,
-            "f1": 0.6573816155988857
+            "precision": 0.6504237288135594,
+            "recall": 0.5792452830188679,
+            "f1": 0.6127744510978044
           },
           "COVID": {
-            "precision": 0.783068783068783,
-            "recall": 0.7184466019417476,
-            "f1": 0.7493670886075949
+            "precision": 0.7257824143070045,
+            "recall": 0.7880258899676376,
+            "f1": 0.7556245151280062
           }
         }
       },
       "trainer_metrics": {
-        "val_loss": 0.7154176831245422,
-        "val_accuracy": 0.6854802002730996,
-        "val_micro_precision": 0.7124248496993988,
-        "val_micro_recall": 0.6434389140271494,
-        "val_micro_f1": 0.6761768901569187,
-        "val_macro_precision": 0.6973089587409208,
-        "val_macro_recall": 0.6297415430146962,
-        "val_macro_f1": 0.6610635584963886,
-        "val_hamming_loss": 0.15498406918525262,
-        "val_runtime": 4.5337,
-        "val_samples_per_second": 484.59,
-        "val_steps_per_second": 121.313
+        "val_loss": 0.6736069917678833,
+        "val_accuracy": 0.6932180245789713,
+        "val_micro_precision": 0.6851679104477612,
+        "val_micro_recall": 0.6647058823529411,
+        "val_micro_f1": 0.6747818098300413,
+        "val_macro_precision": 0.6689145378200733,
+        "val_macro_recall": 0.6484830153020532,
+        "val_macro_f1": 0.6576579641640412,
+        "val_hamming_loss": 0.16112881201638599,
+        "val_runtime": 5.4762,
+        "val_samples_per_second": 401.194,
+        "val_steps_per_second": 100.435
       },
       "confusion_matrices": {
         "AURI": {
-          "tn": 1465,
-          "fp": 113,
-          "fn": 172,
-          "tp": 447,
+          "tn": 1395,
+          "fp": 183,
+          "fn": 122,
+          "tp": 497,
           "matrix": [
             [
-              1465,
-              113
+              1395,
+              183
             ],
             [
-              172,
-              447
+              122,
+              497
             ]
           ]
         },
         "PN": {
-          "tn": 1534,
-          "fp": 220,
-          "fn": 198,
-          "tp": 245,
+          "tn": 1556,
+          "fp": 198,
+          "fn": 211,
+          "tp": 232,
           "matrix": [
             [
-              1534,
-              220
+              1556,
+              198
             ],
             [
-              198,
-              245
+              211,
+              232
             ]
           ]
         },
         "TB": {
-          "tn": 1474,
-          "fp": 193,
-          "fn": 176,
-          "tp": 354,
+          "tn": 1502,
+          "fp": 165,
+          "fn": 223,
+          "tp": 307,
           "matrix": [
             [
-              1474,
-              193
+              1502,
+              165
             ],
             [
-              176,
-              354
+              223,
+              307
             ]
           ]
         },
         "COVID": {
-          "tn": 1456,
-          "fp": 123,
-          "fn": 174,
-          "tp": 444,
+          "tn": 1395,
+          "fp": 184,
+          "fn": 131,
+          "tp": 487,
           "matrix": [
             [
-              1456,
-              123
+              1395,
+              184
             ],
             [
-              174,
-              444
+              131,
+              487
             ]
           ]
         }
@@ -150,58 +150,58 @@
     },
     "test": {
       "thresholds": {
-        "AURI": 0.49,
-        "PN": 0.11,
-        "TB": 0.45,
-        "COVID": 0.45
+        "AURI": 0.16,
+        "PN": 0.28,
+        "TB": 0.53,
+        "COVID": 0.2
       },
       "metrics": {
-        "loss": 1.0102670192718506,
-        "accuracy": 0.46791078743741465,
-        "exact_match_ratio": 0.46791078743741465,
-        "micro_precision": 0.5566037735849056,
-        "micro_recall": 0.5619047619047619,
-        "micro_f1": 0.5592417061611374,
-        "macro_precision": 0.5482687838811975,
-        "macro_recall": 0.5534708413082042,
-        "macro_f1": 0.5505391017630243,
-        "hamming_loss": 0.21165225307237143,
+        "loss": 1.0028321743011475,
+        "accuracy": 0.43923532089212564,
+        "exact_match_ratio": 0.43923532089212564,
+        "micro_precision": 0.4868766404199475,
+        "micro_recall": 0.53,
+        "micro_f1": 0.5075239398084815,
+        "macro_precision": 0.47182024966195524,
+        "macro_recall": 0.5087682607629689,
+        "macro_f1": 0.48666074228243306,
+        "hamming_loss": 0.24578971324533455,
         "per_label": {
           "AURI": {
-            "precision": 0.705574912891986,
-            "recall": 0.6694214876033058,
-            "f1": 0.6870229007633588
+            "precision": 0.5807327001356852,
+            "recall": 0.7074380165289256,
+            "f1": 0.6378539493293591
           },
           "PN": {
-            "precision": 0.3832199546485261,
-            "recall": 0.4092009685230024,
-            "f1": 0.3957845433255269
+            "precision": 0.2892561983471074,
+            "recall": 0.2542372881355932,
+            "f1": 0.2706185567010309
           },
           "TB": {
-            "precision": 0.647834274952919,
-            "recall": 0.6811881188118812,
-            "f1": 0.6640926640926641
+            "precision": 0.5974025974025974,
+            "recall": 0.5465346534653466,
+            "f1": 0.5708376421923474
           },
           "COVID": {
-            "precision": 0.4564459930313589,
-            "recall": 0.4540727902946274,
-            "f1": 0.45525629887054736
+            "precision": 0.4198895027624309,
+            "recall": 0.5268630849220104,
+            "f1": 0.46733282090699463
           }
         }
       },
       "trainer_metrics": {
-        "test_loss": 1.0102670192718506,
-        "test_accuracy": 0.4446973145197997,
-        "test_micro_precision": 0.5671563483735572,
-        "test_micro_recall": 0.5147619047619048,
-        "test_micro_f1": 0.5396904643035447,
-        "test_macro_precision": 0.5357328736683705,
-        "test_macro_recall": 0.49550976606936015,
-        "test_macro_f1": 0.5120602252033625,
-        "test_hamming_loss": 0.20983158852981337,
-        "test_runtime": 4.5622,
-        "test_samples_per_second": 481.564,
-        "test_steps_per_second": 120.555
+        "test_loss": 1.0028321743011475,
+        "test_accuracy": 0.4442421483841602,
+        "test_micro_precision": 0.4967381174277726,
+        "test_micro_recall": 0.5076190476190476,
+        "test_micro_f1": 0.5021196420160151,
+        "test_macro_precision": 0.4750358012114007,
+        "test_macro_recall": 0.4859322221964238,
+        "test_macro_f1": 0.4774415960395269,
+        "test_hamming_loss": 0.2405553026854802,
+        "test_runtime": 5.3108,
+        "test_samples_per_second": 413.686,
+        "test_steps_per_second": 103.563
       }
     }
   }
