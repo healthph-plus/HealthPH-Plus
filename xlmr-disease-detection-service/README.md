@@ -167,18 +167,24 @@ metadata; model loading and inference failures propagate to the caller.
 
 ## Train or update the disease model
 
-Optional training runs directly from this folder without the notebook or research
-repository. Install training dependencies separately from inference:
+Training from this folder uses `data/training_data/gold_standard_final.csv`.
+The shared posts include machine-assisted draft labels. Review evaluation labels
+independently. Pass `--test-ids test_ids.txt` with one post ID per line to hold
+out chosen posts and their synthetic families. Otherwise, the seed and split
+fractions determine the partitions at runtime. Validation uses the remaining
+groups. Install training
+dependencies separately from inference.
 
 ```sh
 python -m pip install -r requirements-training.txt
 python -m healthph_xlmr.train \
-  --data /absolute/path/to/annotations.csv \
   --output-dir training-runs/my-run \
   --epochs 5 --batch-size 4 --learning-rate 2e-5
 ```
 
-Supply a CSV with `post` and `annotate` columns. Annotations contain four binary
+When running a copied service, pass `--data /path/to/gold_standard_final.csv`
+and keep its manifest beside it. Legacy CSVs use `post` and `annotate` columns.
+Annotations contain four binary
 integers in **AURI, PN, TB, COVID** order; multiple labels and all-zero examples
 are accepted:
 

@@ -144,23 +144,70 @@ bundle is run `full_20261022T064326Z_fa1cd053`. Training is available through th
 standalone command below or `notebooks/06_xlm_roberta_disease.ipynb`; the notebook's
 optional final export cell and the service's export command prepare complete model updates.
 
+### Choose training and test posts
+
+The training notebooks read their inputs directly from `data/training_data/`.
+
+| Notebooks | Default CSV | Split |
+|---|---|---|
+| 01, 02, 06 · Disease | [gold_standard.csv](data/training_data/gold_standard.csv) | Each notebook applies its own duplicate handling and multilabel stratification. |
+| 05, 09 · Sentiment | [synthetic_sentiment_v1.csv](data/training_data/synthetic_sentiment_v1.csv) | The CSV assigns 3,500 training, 750 validation and 750 test posts. |
+| 10 · Regional language | [synthetic_sentiment_v1.csv](data/training_data/synthetic_sentiment_v1.csv) | The notebook keeps the supplied family splits and adds public language corpora. |
+| 11 · Misinformation | [synthetic_misinformation_v1.csv](data/training_data/synthetic_misinformation_v1.csv) | The CSV assigns 70 training, 15 validation and 15 test claim families. |
+
+#### Using the consolidated dataset
+
+[The shared CSV](data/training_data/gold_standard_final.csv) contains 11,639 posts
+with disease, sentiment and misinformation labels. It has no assigned partitions.
+The [annotation notes](docs/project_state_summary.md#training-and-annotation-data)
+identify the machine-assisted labels. Review held-out labels independently before
+using evaluation scores.
+
+To choose a test set, put one post `id` per line in `test_ids.txt`. From the
+repository root, the following returns two data frames without changing the CSV.
+
+```python
+from pathlib import Path
+from healthph_plus.training_data import DEFAULT_DATASET_PATH, load_training_data, split_training_data
+
+posts, _ = load_training_data(DEFAULT_DATASET_PATH, "disease")
+test_ids = Path("test_ids.txt").read_text(encoding="utf-8-sig").splitlines()
+parts = split_training_data(posts, test_ids=test_ids)
+train, test = parts["train"], parts["test"]
+```
+
+Selecting a synthetic post holds out its entire family. Posts with blank
+`family_id` are independent. The helper defaults to a train/test split and accepts
+`validation_size` when needed. The classifier notebooks default to their
+standalone corpora. To use the shared CSV, point `DATA_PATH` (01), the single
+`DATASET_SPECS` entry (02), or `DATASET_PATH` (05, 06, 09, 11) to
+`data/training_data/gold_standard_final.csv` under `ROOT_DIR`. Set `TEST_IDS`
+to your list of IDs. The disease commands accept `--test-ids test_ids.txt`. Training
+workflows reserve validation data from the remaining posts. Without an ID list,
+the seed and fractions control the split at runtime. Fractions apply to groups,
+so the row counts may vary.
+
 ### Disease model training commands
 
 Both disease services support offline fine-tuning from their local model bundles.
-From the selected service folder, install `requirements-training.txt`, then run:
+In this checkout, both trainers default to the disease labels in
+`data/training_data/gold_standard_final.csv`. Install `requirements-training.txt`
+in the selected service folder and run its training command.
 
 ```sh
 # Inside disease-detection-service/
-python -m healthph_plus.train --data /path/to/annotations.csv --output-dir training-runs/my-run
+python -m healthph_plus.train --output-dir training-runs/my-run
 
 # Inside xlmr-disease-detection-service/
-python -m healthph_xlmr.train --data /path/to/annotations.csv --output-dir training-runs/my-run
+python -m healthph_xlmr.train --output-dir training-runs/my-run
 ```
 
-CSVs use `post` and `annotate`, with binary label lists in AURI, PN, TB, COVID order.
-Commands validate/deduplicate data, create reproducible splits, select checkpoints
-and thresholds using validation data, evaluate the held-out test split, and verify
-the saved bundle reloads. `--validate-only` checks data without training.
+For a copied service, pass `--data /path/to/gold_standard_final.csv` and keep the
+manifest beside the CSV. Explicit legacy inputs use `post` and `annotate`, with
+binary label lists in AURI, PN, TB, COVID order. The trainers deduplicate legacy
+annotations and stratify them into reproducible splits. Both commands select
+checkpoints and thresholds on validation data, evaluate the held-out test split,
+and verify the saved bundle reloads. `--validate-only` checks the training data.
 `--help` lists epochs, batch size, learning rate, device, and other options.
 Conflicting duplicate annotations fail by default; `--conflict-policy exclude`
 explicitly excludes and audits entire conflict groups in the current research CSVs.
@@ -202,11 +249,11 @@ developers.
 For training and evaluation, run
 [`notebooks/09_binary_sentiment_xlmr.ipynb`](notebooks/09_binary_sentiment_xlmr.ipynb)
 with the project `.venv` kernel. It compares XLM-RoBERTa-base with TF-IDF on the
-5,000-post synthetic corpus using frozen, family-disjoint 70/15/15 splits.
+synthetic sentiment corpus by default. The shared dataset supports manual test selection.
 `RUN_XLMR=False` runs only the baseline. Offline loading is enabled by default
 and reuses the pretrained project cache when available; set
 `LOCAL_FILES_ONLY=False` for an initial download on a new machine. Models,
-validation-tuned thresholds, and synthetic evaluation reports are saved under
+validation-tuned thresholds, and evaluation reports are saved under
 `artifacts/binary_sentiment/<run_id>/xlmr/` and `tfidf_logreg/`. Use the service's
 export command with the completed run's `xlmr/` directory to update the model.
 
@@ -216,7 +263,7 @@ The standalone XLM-RoBERTa service provides a Python predictor, HTTP API on
 port **8005**, and JavaScript client. Share the service folder with its exported
 `model/` bundle. [Misinformation service setup and handoff](misinformation-detection-service/README.md)
 
-The notebook compares XLM-RoBERTa with TF-IDF on family-disjoint synthetic splits
+The notebook compares XLM-RoBERTa with TF-IDF on family-disjoint splits of the selected corpus
 and saves the validation thresholds under `artifacts/misinformation/<run_id>/`.
 [Misinformation training notebook](notebooks/11_misinformation_xlmr.ipynb)
 

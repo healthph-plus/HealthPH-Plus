@@ -77,18 +77,23 @@ See the [full integration guide](docs/disease_inference.md) for artifact transfe
 
 ## Train or update the disease model
 
-Optional training runs directly from this folder, without a notebook or the
-research repository. Install the training extras in the service environment:
+Training from this folder uses `data/training_data/gold_standard_final.csv`.
+The shared posts include machine-assisted draft labels. Review evaluation labels
+independently. Pass `--test-ids test_ids.txt` with one post ID per line to hold
+out chosen posts and their synthetic families. Otherwise, the seed and split
+fractions determine the partitions at runtime. Validation uses the remaining
+groups. Install the training
+extras in the service environment.
 
 ```sh
 python -m pip install -r requirements-training.txt
 python -m healthph_plus.train \
-  --data /absolute/path/to/annotations.csv \
   --output-dir training-runs/my-run \
   --epochs 5 --batch-size 4 --learning-rate 2e-5
 ```
 
-The CSV uses the existing annotation format, with four binary integers in
+When running a copied service, pass `--data /path/to/gold_standard_final.csv`
+and keep its manifest beside it. Explicit legacy CSVs use the annotation format, with four binary integers in
 **AURI, PN, TB, COVID** order. Multiple diseases and all-zero examples are valid:
 
 ```csv
@@ -97,7 +102,7 @@ post,annotate
 "Feeling well.","[0, 0, 0, 0]"
 ```
 
-This two-row example illustrates the format; a training dataset needs positive
+This two-row example illustrates the legacy format. A training dataset needs positive
 and negative examples of every disease in each split. The command validates all
 rows, removes consistent duplicates across input files, rejects conflicting
 annotations, and makes reproducible multilabel train/validation/test splits

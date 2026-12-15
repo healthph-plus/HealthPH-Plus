@@ -1,0 +1,9 @@
+{
+  "model_name": "electra_local_finetuned",
+  "task": "multilabel",
+  "loss_name": "Unweighted BCE loss",
+  "threshold": 0.5,
+  "train_examples": 3711,
+  "validation_examples": 464,
+  "best_checkpoint": "/Users/gelo-p1/Documents/GitHub/HealthPH-Plus/artifacts/poc_transformers/electra_local_finetuned/trainer_output/checkpoint-2784"
+}

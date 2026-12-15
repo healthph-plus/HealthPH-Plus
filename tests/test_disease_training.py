@@ -15,6 +15,7 @@ import pytest
 from healthph_disease_training.data import LABELS, load_annotations, parse_labels, split_annotations
 from healthph_disease_training.runner import make_parser, preflight, score_predictions, tune_thresholds
 from healthph_disease_training.vendor import RUNTIME_FILES
+from healthph_plus.training_data import DEFAULT_DATASET_PATH, load_training_data, split_training_data
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = {"electra": ("disease-detection-service", "healthph_plus"),
@@ -125,6 +126,48 @@ def test_output_cannot_replace_source_or_active_bundle(tmp_path, dataset):
     args = parser.parse_args(["--data", str(dataset), "--output-dir", str(output)])
     with pytest.raises(ValueError, match="new directory"):
         preflight(args, root)
+
+
+@pytest.mark.parametrize("architecture", SERVICES)
+def test_standalone_cli_defaults_to_shared_disease_splits(tmp_path, architecture):
+    service, package = SERVICES[architecture]
+    output = tmp_path / "validation"
+    result = subprocess.run(
+        [sys.executable, "-B", "-m", f"{package}.train", "--validate-only", "--output-dir", str(output)],
+        cwd=ROOT / service, capture_output=True, text=True, timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    audit = json.loads((output / "reports/data_quality.json").read_text())
+    rows, dataset_audit = load_training_data(DEFAULT_DATASET_PATH, "disease")
+    assert audit["sources"] == [{"path": str(DEFAULT_DATASET_PATH), "sha256": dataset_audit["dataset_sha256"]}]
+    assert audit["split_strategy"] == "runtime_family_disjoint"
+    with (output / "reports/split_manifest.csv").open() as handle:
+        actual = {row["text_fingerprint"]: row["split"] for row in csv.DictReader(handle)}
+    parts = split_training_data(rows, test_size=0.1, validation_size=0.1)
+    expected = {hashlib.sha256(" ".join(post.split()).encode()).hexdigest(): split
+                for split, part in parts.items() for post in part.post}
+    assert len(actual) == 11639
+    assert actual == expected
+
+
+def test_manual_cli_test_ids_match_selected_posts(tmp_path):
+    from healthph_disease_training.runner import train
+
+    rows, _ = load_training_data(DEFAULT_DATASET_PATH, "disease")
+    chosen = split_training_data(rows, seed=17)["test"]
+    ids = tmp_path / "test_ids.txt"
+    # Just one representative per family is enough to select the entire group.
+    representatives = chosen.loc[chosen.family_id.eq("") | ~chosen.family_id.duplicated()]
+    ids.write_text("\n".join(representatives.id), encoding="utf-8")
+    service = tmp_path / "service"
+    args = make_parser("electra", service).parse_args([
+        "--data", str(DEFAULT_DATASET_PATH), "--validate-only", "--test-ids", str(ids),
+        "--output-dir", str(tmp_path / "run"),
+    ])
+    output = train(args, "electra", service)
+    with (output / "reports/split_manifest.csv").open() as handle:
+        actual = {row["text_fingerprint"] for row in csv.DictReader(handle) if row["split"] == "test"}
+    assert actual == {hashlib.sha256(" ".join(post.split()).encode()).hexdigest() for post in chosen.post}
 
 
 def tiny_model(path, architecture):

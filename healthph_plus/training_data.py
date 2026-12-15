@@ -11,48 +11,37 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from healthph_disease_training.data import LABELS, load_annotations, split_annotations
-from healthph_plus.misinformation_data import CSV_COLUMNS as MISINFORMATION_COLUMNS
+from healthph_disease_training.data import (
+    LABELS, SHARED_COLUMNS as TRAINING_COLUMNS, SHARED_DATASET,
+    SHARED_SCHEMA_VERSION as SCHEMA_VERSION, load_annotations,
+    parse_labels, partition_indices, read_shared_training_csv,
+)
 from healthph_plus.misinformation_data import prepare_misinformation_data
 from healthph_plus.sentiment_data import (
-    SPLITS, SYNTHETIC_COLUMNS, duplicate_key, prepare_sentiment_data, sha256_file,
+    duplicate_key, normalize_text, prepare_sentiment_data, sha256_file,
 )
 
 
-DEFAULT_DATASET_PATH = Path(__file__).resolve().parents[1] / 'data/training_data/gold_standard_final.csv'
-SCHEMA_VERSION = 1
+DEFAULT_DATASET_PATH = Path(__file__).resolve().parents[1] / SHARED_DATASET
+SUPPLEMENT = 'gold_standard_supplement.csv'
 GOLD_SOURCE = 'gold_standard'
 SENTIMENT_SOURCE = 'synthetic_sentiment_v1'
 MISINFORMATION_SOURCE = 'synthetic_misinformation_v1'
-TRAINING_COLUMNS = (
-    'id', 'post', 'source_dataset', 'split', 'annotate', 'sentiment_label',
-    'misinformation_label', 'language', 'code_switched', 'family_id', 'is_synthetic',
-    'disease_topic', 'example_type', 'source_rows',
-)
 TASK_LABELS = {
     'disease': 'annotate',
     'sentiment': 'sentiment_label',
     'misinformation': 'misinformation_label',
 }
 MISINFORMATION_RENAME = {'label': 'misinformation_label', 'disease': 'disease_topic'}
-REBUILD = 'python -m healthph_plus.training_data build'
 
 
-def predefined_splits(frame):
-    """Select the stored partitions in train, validation, test order."""
-    return {name: frame.loc[frame['split'].eq(name)].reset_index(drop=True) for name in SPLITS}
-
-
-def _task_rows(frame, task):
-    if task == 'language':
-        selected = frame['source_dataset'].eq(SENTIMENT_SOURCE) & frame['language'].ne('')
-    else:
-        selected = frame[TASK_LABELS[task]].ne('')
-    return frame.loc[selected].reset_index(drop=True)
-
-
-def _split_counts(frame):
-    return {split: int(frame['split'].eq(split).sum()) for split in SPLITS}
+def split_training_data(frame, *, test_ids=None, test_size=0.2, validation_size=0, seed=42):
+    """Split on demand, optionally selecting the test set by post ID and keeping families intact."""
+    indices = partition_indices(
+        frame['id'].tolist(), frame['family_id'].fillna('').tolist(), test_ids=test_ids,
+        test_size=test_size, validation_size=validation_size, seed=seed,
+    )
+    return {name: frame.iloc[rows].reset_index(drop=True) for name, rows in indices.items()}
 
 
 def _read_csv(payload):
@@ -73,20 +62,15 @@ def _data_row_numbers(locations):
 
 
 def _disease_rows(directory):
+    # The ELECTRA reader retains the original text while fingerprinting normalized whitespace.
     records, audit = load_annotations(
         [directory / f'{GOLD_SOURCE}.csv'], architecture='electra', conflict_policy='exclude',
     )
     source_hash = audit.pop('sources')[0]['sha256']
-    partitions = split_annotations(records, validation_size=0.1, test_size=0.1, seed=42)
-    split_by_fingerprint = {
-        record['text_fingerprint']: split for split, part in partitions.items() for record in part
-    }
     rows = [{
         'id': f"gold:{record['text_fingerprint']}",
         'post': record['text'],
         'annotate': json.dumps(record['labels'], separators=(',', ':')),
-        'source_dataset': GOLD_SOURCE,
-        'split': split_by_fingerprint[record['text_fingerprint']],
         'is_synthetic': 'false',
         'source_rows': json.dumps(_data_row_numbers(record['source_rows']), separators=(',', ':')),
     } for record in records]
@@ -94,7 +78,6 @@ def _disease_rows(directory):
         {'text_fingerprint': group['text_fingerprint'], 'source_rows': _data_row_numbers(group['source_rows'])}
         for group in audit['excluded_conflicts']
     ]
-    audit['retained_label_counts'] = dict(zip(LABELS, map(sum, zip(*(record['labels'] for record in records)))))
     return pd.DataFrame.from_records(rows), audit, source_hash
 
 
@@ -104,18 +87,40 @@ def _validate_identity(frame):
         raise ValueError('Shared dataset requires distinct nonblank posts across sources.')
     if frame['id'].eq('').any() or not frame['id'].is_unique:
         raise ValueError('Shared dataset requires distinct nonblank IDs across sources.')
-    if not frame['split'].isin(SPLITS).all():
-        raise ValueError('Shared dataset contains an invalid split.')
-    families = frame.loc[frame['family_id'].ne('')]
-    if families.groupby('family_id')['split'].nunique().gt(1).any():
-        raise ValueError('A synthetic family crosses shared dataset splits.')
+    if frame.loc[frame['is_synthetic'].eq('true'), 'family_id'].eq('').any():
+        raise ValueError('Synthetic posts require a family ID.')
+
+
+def _complete_labels(frame, path):
+    """The supplement may fill only previously unannotated cells, keyed by stable ID."""
+    payload = path.read_bytes()
+    additions = _read_csv(payload).set_index('id')
+    labels = list(TASK_LABELS.values())
+    if not additions.index.is_unique or list(additions.columns) != labels or set(additions.index) != set(frame['id']):
+        raise ValueError('Supplement must cover exactly the shared IDs and task columns.')
+    additions = additions.loc[frame['id']].reset_index(drop=True)
+    missing = frame[labels].eq('')
+    if not missing.equals(additions.ne('')):
+        raise ValueError('Supplement must fill every missing label without overriding supplied labels.')
+    frame[labels] = frame[labels].mask(missing, additions)
+    frame['annotate'].map(parse_labels)
+    if not frame[['sentiment_label', 'misinformation_label']].isin(['0', '1']).all().all():
+        raise ValueError('Expected binary sentiment and misinformation labels.')
+    return {
+        'file': path.name, 'sha256': hashlib.sha256(payload).hexdigest(),
+        'added_counts': missing.sum().to_dict(),
+        'status': 'Machine-assisted draft labels requiring independent review',
+    }
 
 
 def build_training_data(source_dir=DEFAULT_DATASET_PATH.parent, output_path=DEFAULT_DATASET_PATH):
-    """Regenerate the CSV and manifest from the three versioned source CSVs."""
+    """Regenerate the CSV and manifest from the source corpora and supplemental labels."""
     source_dir = Path(source_dir).resolve()
     output_path = Path(output_path).resolve()
-    source_paths = {source_dir / f'{source}.csv' for source in (GOLD_SOURCE, SENTIMENT_SOURCE, MISINFORMATION_SOURCE)}
+    source_paths = {
+        source_dir / f'{source}.csv' for source in (GOLD_SOURCE, SENTIMENT_SOURCE, MISINFORMATION_SOURCE)
+    }
+    source_paths.add(source_dir / SUPPLEMENT)
     if output_path in source_paths:
         raise ValueError('Choose a build output path distinct from the source corpora.')
 
@@ -126,16 +131,19 @@ def build_training_data(source_dir=DEFAULT_DATASET_PATH.parent, output_path=DEFA
     prepare_misinformation_data(misinformation, misinformation_manifest)
 
     frame = pd.concat([
-        disease,
-        sentiment.assign(source_dataset=SENTIMENT_SOURCE),
-        misinformation.rename(columns=MISINFORMATION_RENAME).assign(source_dataset=MISINFORMATION_SOURCE),
+        disease, sentiment, misinformation.rename(columns=MISINFORMATION_RENAME),
     ], ignore_index=True).loc[:, list(TRAINING_COLUMNS)].fillna('')
     _validate_identity(frame)
+    supplement = _complete_labels(frame, source_dir / SUPPLEMENT)
+    disease_audit['retained_posts'] = len(frame)
+    disease_audit['raw_rows'] += len(sentiment) + len(misinformation)
+    vectors = pd.DataFrame(frame['annotate'].map(json.loads).tolist(), columns=LABELS)
+    disease_audit['retained_label_counts'] = vectors.sum().to_dict()
 
     sources = {GOLD_SOURCE: {'file': f'{GOLD_SOURCE}.csv', 'sha256': disease_hash}}
     for source, manifest in ((SENTIMENT_SOURCE, sentiment_manifest), (MISINFORMATION_SOURCE, misinformation_manifest)):
         sources[source] = {
-            'file': f'{source}.csv', 'sha256': manifest['dataset_sha256'], 'manifest': manifest,
+            'file': f'{source}.csv', 'sha256': manifest['dataset_sha256'], 'manifest_file': f'{source}.manifest.json',
         }
     manifest = {
         'schema_version': SCHEMA_VERSION,
@@ -144,8 +152,9 @@ def build_training_data(source_dir=DEFAULT_DATASET_PATH.parent, output_path=DEFA
         'sources': sources,
         'disease_label_order': list(LABELS),
         'disease_audit': disease_audit,
-        'counts_by_task_and_split': {
-            task: _split_counts(_task_rows(frame, task)) for task in (*TASK_LABELS, 'language')
+        'supplement': supplement,
+        'label_counts': {
+            column: frame[column].value_counts().to_dict() for column in TASK_LABELS.values()
         },
     }
 
@@ -169,39 +178,29 @@ def load_training_data(path, task, *, min_class_rows=10):
     if task not in (*TASK_LABELS, 'language'):
         raise ValueError(f'Unknown training task {task!r}. Choose disease, sentiment, misinformation, or language.')
     path = Path(path).expanduser().resolve()
-    try:
-        manifest = json.loads(path.with_suffix('.manifest.json').read_text(encoding='utf-8'))
-        payload = path.read_bytes()
-    except FileNotFoundError as exc:
-        raise FileNotFoundError(f'Shared training dataset is incomplete at {path}. Run {REBUILD}.') from exc
-    except json.JSONDecodeError as exc:
-        raise ValueError(f'Invalid training dataset manifest at {path}. Run {REBUILD}.') from exc
-
-    digest = hashlib.sha256(payload).hexdigest()
-    if manifest.get('schema_version') != SCHEMA_VERSION or digest != manifest.get('dataset_sha256'):
-        raise ValueError(f'Training dataset manifest version or SHA-256 mismatch at {path}. Run {REBUILD}.')
-    frame = _read_csv(payload)
-    if tuple(frame.columns) != TRAINING_COLUMNS or len(frame) != manifest.get('rows'):
-        raise ValueError(f'Training dataset schema or row count mismatch at {path}. Run {REBUILD}.')
-    view = _task_rows(frame, task)
-    split_counts = _split_counts(view)
-    if min(split_counts.values()) == 0 or split_counts != manifest['counts_by_task_and_split'][task]:
-        raise ValueError(f'Training dataset has an unexpected {task} split. Run {REBUILD}.')
-    audit = {'dataset_path': str(path), 'dataset_sha256': digest, 'counts_by_split': split_counts}
-
+    records, manifest = read_shared_training_csv(path)
+    frame = pd.DataFrame.from_records(records, columns=TRAINING_COLUMNS)
+    _validate_identity(frame)
+    audit = {'dataset_path': str(path), 'dataset_sha256': manifest['dataset_sha256'],
+             'split_strategy': 'runtime_family_disjoint', 'supplement': manifest['supplement']}
+    if task == 'language':
+        # Keep the original language experiment on the sentiment corpus.
+        selected = frame['language'].ne('') & frame['example_type'].eq('')
+        return frame.loc[selected].reset_index(drop=True), audit
     if task == 'disease':
-        return view, {**audit, **manifest['disease_audit'], 'source': manifest['sources'][GOLD_SOURCE]}
+        return frame, {**audit, **manifest['disease_audit']}
+
+    audit['evaluation_source'] = 'mixed_with_draft_labels'
     if task == 'sentiment':
-        clean, sentiment_audit = prepare_sentiment_data(
-            view.loc[:, list(SYNTHETIC_COLUMNS)], min_class_rows=min_class_rows,
+        clean, counts = prepare_sentiment_data(
+            frame[['post', 'sentiment_label']], min_class_rows=min_class_rows,
         )
-        return clean, {**audit, **sentiment_audit, 'source': manifest['sources'][SENTIMENT_SOURCE]['file']}
-    if task == 'misinformation':
-        columns = {target: source for source, target in MISINFORMATION_RENAME.items()}
-        raw = view.rename(columns=columns).loc[:, list(MISINFORMATION_COLUMNS)]
-        source_manifest = manifest['sources'][MISINFORMATION_SOURCE]['manifest']
-        return prepare_misinformation_data(raw, source_manifest), {**audit, 'evaluation_source': 'synthetic'}
-    return view, audit
+        metadata = frame[['id', 'language', 'code_switched', 'family_id', 'is_synthetic']]
+        return pd.concat([clean, metadata], axis=1), {**counts, **audit}
+    frame = frame.rename(columns={target: source for source, target in MISINFORMATION_RENAME.items()})
+    frame['text'] = frame['post'].map(normalize_text)
+    frame['label'] = frame['label'].astype(int)
+    return frame, audit
 
 
 def main():

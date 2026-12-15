@@ -14,6 +14,8 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from healthph_disease_training.data import is_shared_training_csv
+
 
 LANGUAGES = ('en', 'tl', 'ceb', 'ilo', 'hil')
 SPLITS = ('train', 'validation', 'test')
@@ -39,13 +41,19 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def load_sentiment_data(path, *, min_class_rows=10, enforce_v1_quotas=True):
+def load_sentiment_data(path=None, *, min_class_rows=10, enforce_v1_quotas=True):
     """Return validated posts with metadata and a JSON-serializable audit.
 
-    Presence of any synthetic metadata column requires the complete contract.
+    The shared dataset is the default. Standalone synthetic CSVs still require the complete metadata contract.
     Legacy two-column datasets retain whitespace-only exact deduplication.
     """
-    path = Path(path)
+    from healthph_plus.training_data import DEFAULT_DATASET_PATH, load_training_data
+
+    path = DEFAULT_DATASET_PATH if path is None else Path(path).expanduser()
+    if is_shared_training_csv(path):
+        return load_training_data(
+            path, 'sentiment', min_class_rows=min_class_rows,
+        )
     raw = pd.read_csv(path, dtype=str, encoding='utf-8-sig', keep_default_na=False)
     clean, audit = prepare_sentiment_data(
         raw, min_class_rows=min_class_rows, enforce_v1_quotas=enforce_v1_quotas,
@@ -124,7 +132,14 @@ def prepare_sentiment_data(raw, *, min_class_rows=10, enforce_v1_quotas=True):
     return clean, audit
 
 
-def split_sentiment_data(frame, *, seed=42, validation_size=0.15, test_size=0.15):
+def split_sentiment_data(frame, *, seed=42, validation_size=0.15, test_size=0.15, test_ids=None):
+    if 'family_id' in frame and 'split' not in frame:
+        from healthph_plus.training_data import split_training_data
+        return tuple(split_training_data(
+            frame, seed=seed, validation_size=validation_size, test_size=test_size, test_ids=test_ids,
+        ).values())
+    if test_ids is not None:
+        raise ValueError('Manual test IDs require the shared dataset.')
     if 'split' in frame:
         return tuple(frame.loc[frame['split'].eq(name)].reset_index(drop=True) for name in SPLITS)
     train_val, test = train_test_split(frame, test_size=test_size, stratify=frame.label, random_state=seed)
@@ -168,7 +183,7 @@ def main():
     import json
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('csv', type=Path)
+    parser.add_argument('csv', type=Path, nargs='?', help='Defaults to the shared training dataset.')
     parser.add_argument('--near-duplicates', action='store_true')
     args = parser.parse_args()
     frame, audit = load_sentiment_data(args.csv)

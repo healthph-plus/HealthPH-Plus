@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 import uuid
 
-from .data import LABELS, MAX_LENGTH, NORMALIZATION, load_annotations, split_annotations
+from .data import LABELS, MAX_LENGTH, NORMALIZATION, SHARED_DATASET, load_annotations, split_annotations
 
 
 def write_json(path, payload):
@@ -73,7 +73,8 @@ def tune_thresholds(labels, probabilities):
 
 def make_parser(architecture, service_root):
     parser = argparse.ArgumentParser(description=f"Fine-tune the local {architecture} disease model offline")
-    parser.add_argument("--data", action="append", required=True, help="CSV with post/annotate; repeat to combine files")
+    parser.add_argument("--data", action="append",
+                        help="Defaults to gold_standard_final.csv in the checkout. Repeat for legacy post/annotate CSVs.")
     parser.add_argument("--model-path", type=Path, default=service_root / "model/best_model",
                         help="Local Hugging Face model/tokenizer directory; defaults to the service bundle")
     parser.add_argument("--output-dir", type=Path, help="New run directory; defaults to training-runs/<unique ID>")
@@ -83,8 +84,9 @@ def make_parser(architecture, service_root):
     parser.add_argument("--learning-rate", type=float, default=2e-5)
     parser.add_argument("--weight-decay", type=float, default=0.01)
     parser.add_argument("--early-stopping-patience", type=int, default=2)
-    parser.add_argument("--validation-size", type=float, default=0.1)
-    parser.add_argument("--test-size", type=float, default=0.1)
+    parser.add_argument("--validation-size", type=float, default=0.1, help="Validation fraction")
+    parser.add_argument("--test-size", type=float, default=0.1, help="Test fraction")
+    parser.add_argument("--test-ids", help="One shared post ID per line. Holds out whole families and overrides --test-size.")
     parser.add_argument("--conflict-policy", choices=("reject", "exclude"), default="reject",
                         help="Reject conflicting annotations, or exclude every row of each conflicting post group")
     parser.add_argument("--seed", type=int, default=42)
@@ -132,11 +134,29 @@ def train(args, architecture, service_root):
 
     service_root = Path(service_root).resolve()
     source, output = preflight(args, service_root)
-    records, audit = load_annotations(args.data, architecture, args.conflict_policy)
-    parts = split_annotations(records, args.validation_size, args.test_size, args.seed)
-    print(f"Data: {audit['raw_rows']} rows; {audit['retained_posts']} retained posts; "
-          f"{audit['duplicate_rows_removed']} duplicate rows removed; "
-          f"{audit['conflicting_rows_excluded']} conflicting rows excluded", flush=True)
+    default_data = service_root.parent / SHARED_DATASET
+    if args.data is None and not default_data.is_file():
+        raise ValueError(f"Shared dataset missing at {default_data}. Supply a training CSV with --data.")
+    records, audit = load_annotations(args.data or [default_data], architecture, args.conflict_policy)
+    if args.validation_size <= 0:
+        raise ValueError("Training requires a positive validation fraction")
+    test_ids = None
+    if args.test_ids:
+        lines = Path(args.test_ids).expanduser().read_text(encoding="utf-8-sig").splitlines()
+        test_ids = [line.strip() for line in lines if line.strip()]
+    parts = split_annotations(records, args.validation_size, args.test_size, args.seed, test_ids=test_ids)
+    shared = audit.get("split_strategy") == "runtime_family_disjoint"
+    audit["split_algorithm"] = ("GroupShuffleSplit" if shared
+                                else "MultilabelStratifiedShuffleSplit; test first, then validation")
+    if test_ids is not None:
+        audit["split_algorithm"] = "Manual test IDs with family expansion, GroupShuffleSplit validation"
+    audit["split_fractions"] = {name: len(part) / len(records) for name, part in parts.items()}
+    if shared:
+        print(f"Data: {len(records):,} shared disease posts, split by family at training time", flush=True)
+    else:
+        print(f"Data: {audit['raw_rows']} rows; {audit['retained_posts']} retained posts; "
+              f"{audit['duplicate_rows_removed']} duplicate rows removed; "
+              f"{audit['conflicting_rows_excluded']} conflicting rows excluded", flush=True)
     output.mkdir(parents=True, exist_ok=False)
     reports = output / "reports"
     reports.mkdir()
@@ -145,8 +165,6 @@ def train(args, architecture, service_root):
             [row["labels"] for row in rows], axis=0))))} for name, rows in parts.items()
     }
     audit["seed"] = args.seed
-    audit["requested_split_fractions"] = {"train": 1 - args.validation_size - args.test_size,
-                                          "validation": args.validation_size, "test": args.test_size}
     write_json(reports / "data_quality.json", audit)
     write_csv(reports / "split_manifest.csv", (
         {"split": name, "text_fingerprint": row["text_fingerprint"],
@@ -266,9 +284,8 @@ def _fit(args, architecture, source, output, parts, audit):
         "threshold_objective": "per-label validation F1; ties closest to 0.5, then lower threshold",
         "test_used_for_selection": False, "positive_weights": dict(zip(LABELS, map(float, positive_weights))),
         "loss": "positive-weighted BCE" if architecture == "xlm-roberta" else "BCE",
-        "split_algorithm": "MultilabelStratifiedShuffleSplit; test first, then validation",
-        "split_fractions": {"train": 1 - args.validation_size - args.test_size,
-                            "validation": args.validation_size, "test": args.test_size},
+        "split_algorithm": audit["split_algorithm"],
+        "split_fractions": audit["split_fractions"],
         "settings": {key: value for key, value in vars(args).items() if key not in {"data", "model_path", "output_dir"}},
         "device": str(training_args.device),
         "versions": {name: version(name) for name in ("torch", "transformers", "accelerate", "scikit-learn", "iterative-stratification")},

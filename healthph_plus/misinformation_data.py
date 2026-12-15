@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 import pandas as pd
 
 from healthph_disease_training.data import LABELS as DISEASES
+from healthph_disease_training.data import is_shared_training_csv
 from healthph_plus.sentiment_data import LANGUAGES, duplicate_key, normalize_text, sha256_file
 
 
@@ -117,9 +118,13 @@ def prepare_misinformation_data(raw, manifest):
     return frame
 
 
-def load_misinformation_data(path):
-    """Read a standalone versioned corpus and verify its paired manifest."""
-    path = Path(path)
+def load_misinformation_data(path=None):
+    """Load the shared misinformation rows or a standalone versioned corpus."""
+    from healthph_plus.training_data import DEFAULT_DATASET_PATH, load_training_data
+
+    path = DEFAULT_DATASET_PATH if path is None else Path(path).expanduser()
+    if is_shared_training_csv(path):
+        return load_training_data(path, 'misinformation')
     manifest = json.loads(path.with_suffix('.manifest.json').read_text(encoding='utf-8'))
     require(sha256_file(path) == manifest.get('dataset_sha256'), 'Corpus SHA-256 mismatch.')
     raw = pd.read_csv(path, dtype=str, encoding='utf-8-sig', keep_default_na=False)

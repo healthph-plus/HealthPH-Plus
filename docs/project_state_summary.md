@@ -76,38 +76,69 @@ No Hiligaynon rows are currently visible in `merged_data.csv`, despite Hiligayno
 
 ### Training and Annotation Data
 
-`data/training_data/gold_standard_final.csv` is the shared input for the HealthPH+
-post classifiers. It contains 11,639 distinct posts and stores each post's
-train, validation, or test membership.
+The [training notebooks](../README.md#choose-training-and-test-posts) read
+`gold_standard.csv` for disease classification, `synthetic_sentiment_v1.csv` for
+sentiment and `synthetic_misinformation_v1.csv` for misinformation.
 
-| Notebook task | Train | Validation | Test | Label |
-|---|---:|---:|---:|---|
-| Disease | 3,711 | 464 | 464 | `annotate` in AURI, PN, TB, COVID order |
-| Sentiment | 3,500 | 750 | 750 | `sentiment_label`, with 0 for calm and 1 for worried |
-| Misinformation | 1,400 | 300 | 300 | `misinformation_label`, with 1 for misinformation |
-| Regional language | 3,500 | 750 | 750 | `language` on the sentiment corpus rows |
+The separate [consolidated CSV](../data/training_data/gold_standard_final.csv)
+contains 11,639 distinct posts with labels for all three tasks and no stored splits.
 
-The regional-language notebook also loads its public corpora. Forecasting loads
-timestamped posts from `data/processed/merged_data.csv`. Saved notebook outputs
-reflect the datasets used by their original runs.
+| Target | Supplied | Added drafts | Encoding |
+|---|---:|---:|---|
+| `annotate` | 4,639 | 7,000 | Binary list in AURI, PN, TB, COVID order |
+| `sentiment_label` | 5,000 | 6,639 | 1 for clear negative or distressed tone, otherwise 0 |
+| `misinformation_label` | 2,000 | 9,639 | 1 for an asserted or endorsed misleading health claim, otherwise 0 |
 
-An empty task label means the post has no annotation for that task. Zero
-is a supplied class label. `disease_topic` records the topic of a synthetic
-misinformation example. `source_rows` records the curated input record numbers
-starting at 1 after the header. The adjacent manifest records source hashes,
-label coverage, conflicting disease annotations, and misinformation family evidence.
-
-From the repository root, rebuild the checked-in CSV and manifest in the project
-environment.
+The [supplement](../data/training_data/gold_standard_supplement.csv) records only
+the machine-assisted additions by post ID. Blank cells there identify labels
+supplied by the original corpora. Use the [annotation guide](cleaned_text_annotation_guide.md)
+to review drafts. For changes to a draft, edit the supplement and rebuild the CSV
+and manifest from the repository root.
 
 ```sh
 python -m healthph_plus.training_data build
 ```
 
-The rebuild reads `gold_standard.csv`, `synthetic_sentiment_v1.csv`, and
-`synthetic_misinformation_v1.csv` in `data/training_data/`. It collapses
-consistent disease duplicates and excludes all 1,651 conflicting post groups.
-Both synthetic corpora retain their authored, family-disjoint splits.
+The builder preserves the annotations from `gold_standard.csv`,
+`synthetic_sentiment_v1.csv` and `synthetic_misinformation_v1.csv`. It collapses
+consistent disease duplicates, excludes all 1,651 conflicting groups and checks
+the original synthetic corpora before dropping their split assignments.
+`source_rows` references original disease records starting at 1 after the header.
+The synthetic misinformation manifest retains claim evidence. The regional
+language notebook uses the 5,000 synthetic sentiment examples and public
+corpora. Saved outputs reflect their original runs.
+
+#### Draft annotation methods and review
+
+- Disease vectors use visible disease names and multilingual cough and cold terms.
+  Six synthetic claim posts lacked an explicit disease signal despite having a topic.
+- Sentiment uses distress cues and local XLM-R predictions from
+  `20261207T025801Z_6bf56e6a` with checks for jokes, figurative language and reports.
+  The synthetic claim examples were treated as neutral in the absence of clear distress.
+- Misinformation screening used claim terms and inspected local model predictions
+  from `20261214T015105Z_e3db33d5`. The model frequently flagged unrelated posts.
+  Only selected affirmative claims received a positive draft. Questions, denials,
+  insufficient evidence and the synthetic sentiment scenarios received zero.
+  A zero does not certify a statement as true.
+
+The new labels have no independent human validation. Review false negatives and
+the 14 positive misinformation drafts, especially ambiguous promotional posts.
+All 2,000 synthetic claim posts have draft sentiment 0, and all 5,000 synthetic
+sentiment posts have draft misinformation 0. This correlation with writing style
+can inflate scores. Train on post text alone. For an independent evaluation,
+review held-out labels before training and check whether prior checkpoints saw
+the selected posts.
+
+| Positive draft ID prefixes after `gold:` | Review topic and reference |
+|---|---|
+| `b200fb62cf` | [MedlinePlus on pentamidine](https://medlineplus.gov/druginfo/meds/a685029.html) |
+| `8dd5779a26` | [NHS on prostate enlargement and cancer risk](https://www.nhs.uk/conditions/enlarged-prostate/) |
+| `902c0584ca`, `89eb032234`, `0bdd44e148`, `89c15304f6`, `9f794f5884`, `b5ceb45db1` | [NCCIH on detox and weight-loss promises](https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know) |
+| `98bb626b68` | [CDC on TB treatment](https://www.cdc.gov/tb/treatment/index.html) |
+| `32e5405195` | [NHS on breathing difficulty](https://www.nhs.uk/symptoms/shortness-of-breath/) |
+| `75866911f0`, `d19b0e5303` | [FTC on wearable weight-loss products](https://consumer.ftc.gov/articles/truth-behind-weight-loss-ads) |
+| `98d1222b5d` | [CDC on multiple vaccinations](https://www.cdc.gov/vaccine-safety/about/multiples.html) |
+| `b550a9fa2c` | [NCCIH on homeopathy](https://www.nccih.nih.gov/health/homeopathy) |
 
 #### Annotation and keyword exports
 

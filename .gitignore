@@ -222,6 +222,7 @@ data/training_data
 !/data/training_data/
 /data/training_data/*
 !/data/training_data/gold_standard_final.csv
+!/data/training_data/gold_standard_supplement.csv
 !/data/training_data/gold_standard_final.manifest.json
 !/data/training_data/synthetic_sentiment_v1.csv
 !/data/training_data/synthetic_sentiment_v1.manifest.json

@@ -152,11 +152,13 @@ def test_notebook_offline_baseline_exports_and_reloads(tmp_path, monkeypatch, no
             namespace['display'] = lambda *args: None
     model_dir = namespace['model_dirs']['tfidf_logreg']
     config = json.loads((model_dir / 'run_config.json').read_text())
+    assert Path(config['dataset_path']) == DATA
     assert config['evaluation_source'] == 'synthetic'
     assert config['split_strategy'] == 'predefined_family_disjoint'
     manifest = pd.read_csv(model_dir / 'reports/split_manifest.csv')
     assert set(['language', 'family_id', 'is_synthetic', 'code_switched', 'id']) <= set(manifest)
     assert len(manifest) == 5000
+    assert manifest.set_index('id').split.to_dict() == pd.read_csv(DATA).set_index('id').split.to_dict()
     predictions = pd.read_csv(model_dir / 'reports/test_predictions.csv')
     assert len(predictions) == 750
     assert set(['language', 'family_id', 'is_synthetic']) <= set(predictions)
